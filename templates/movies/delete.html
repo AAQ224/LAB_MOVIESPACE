@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete {{ movie.title }} | MovieSpace{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/delete.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="container delete-page">
+
+    <div class="delete-card">
+
+        <div class="delete-icon">
+
+            <i class="bi bi-exclamation-triangle"></i>
+
+        </div>
+
+        <span class="delete-eyebrow">
+            DELETE MOVIE
+        </span>
+
+        <h1>Are you sure?</h1>
+
+        <p class="delete-intro">
+
+            You are about to permanently delete this movie
+            from MovieSpace.
+
+        </p>
+
+        <div class="delete-preview">
+
+            {% if movie.featured_image %}
+
+                <img src="{{ movie.featured_image.url }}"
+                     alt="{{ movie.title }}"
+                     class="delete-movie-image">
+
+            {% endif %}
+
+            <div class="delete-item-info">
+
+                <h2>{{ movie.title }}</h2>
+
+                <p>
+
+                    {{ movie.release_year }}
+
+                    &middot;
+
+                    {{ movie.get_category_display }}
+
+                </p>
+
+                <span>{{ movie.get_age_rating_display }}</span>
+
+            </div>
+
+        </div>
+
+        <div class="delete-warning">
+
+            <i class="bi bi-info-circle"></i>
+
+            <div>
+
+                <strong>This action cannot be undone.</strong>
+
+                <p>
+
+                    Deleting this movie will also remove its reviews,
+                    gallery records, and cast relationships.
+                    The actors themselves will not be deleted.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <form method="post" class="delete-actions">
+
+            {% csrf_token %}
+
+            <a href="{% url 'movie_detail' movie.pk %}"
+               class="btn btn-secondary">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i class="bi bi-trash"></i>
+
+                Delete Movie
+
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

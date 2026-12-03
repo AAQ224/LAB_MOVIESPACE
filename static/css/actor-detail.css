@@ -1,0 +1,220 @@
+/* ==============================
+   Actor Detail Hero
+================================= */
+
+.actor-detail-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: 35px 65px;
+    border-bottom: 1px solid var(--border);
+}
+
+.actor-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.actor-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(45px);
+    opacity: 0.18;
+    transform: scale(1.15);
+}
+
+.actor-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        var(--background),
+        rgba(11, 13, 18, 0.75)
+    );
+}
+
+
+/* ==============================
+   Actor Layout
+================================= */
+
+.actor-detail-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: center;
+    gap: 55px;
+}
+
+.actor-detail-avatar {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+.actor-detail-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.actor-information {
+    min-width: 0;
+}
+
+.actor-information h1 {
+    font-size: clamp(36px, 5vw, 65px);
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-block: 15px 25px;
+}
+
+.actor-information h2 {
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+
+/* ==============================
+   Actor Statistics
+================================= */
+
+.actor-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.actor-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 145px;
+    padding: 14px 20px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.actor-stat > i {
+    color: var(--primary);
+    font-size: 25px;
+}
+
+.actor-stat > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.actor-stat strong {
+    font-size: 20px;
+    font-family: var(--font-heading);
+    line-height: 1.3;
+}
+
+.actor-stat span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ==============================
+   Biography
+================================= */
+
+.actor-biography {
+    max-width: 900px;
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.actor-biography p + p {
+    margin-top: 15px;
+}
+
+.actor-section-eyebrow {
+    display: block;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+#filmography {
+    scroll-margin-top: 100px;
+}
+
+
+/* ==============================
+   Responsive
+================================= */
+
+@media (max-width: 1000px) {
+
+    .actor-detail-layout {
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 30px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .actor-detail-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .actor-detail-avatar {
+        width: min(75%, 280px);
+        margin-inline: auto;
+    }
+
+    .actor-information h1 {
+        font-size: 36px;
+        letter-spacing: -0.5px;
+    }
+
+    .actor-biography {
+        font-size: 15px;
+    }
+
+    .actor-stat {
+        flex: 1;
+        min-width: 120px;
+        padding: 12px;
+    }
+
+    .actor-detail-hero {
+        padding-bottom: 35px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .actor-stats {
+        gap: 10px;
+    }
+
+    .actor-stat > i {
+        font-size: 20px;
+    }
+
+    .actor-stat strong {
+        font-size: 17px;
+    }
+
+}

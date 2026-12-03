@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}All Actors | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container page-section">
+
+    <div class="catalog-heading">
+
+        <div class="page-heading">
+
+            <span class="catalog-eyebrow">MEET THE STARS</span>
+
+            <h1>All Actors</h1>
+
+            <p>
+                Discover the talented people behind your favorite movies.
+            </p>
+
+        </div>
+
+        <a href="{% url 'actor_create' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-person-plus"></i>
+            Add Actor
+
+        </a>
+
+    </div>
+
+    <!-- Search -->
+
+    <form method="get" class="catalog-filters">
+
+        <div class="filter-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="search"
+                   value="{{ search }}"
+                   placeholder="Search actors by name..."
+                   aria-label="Search actors">
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+
+            <i class="bi bi-search"></i>
+            Search
+
+        </button>
+
+        <a href="{% url 'actor_list' %}"
+           class="btn btn-outline">
+
+            <i class="bi bi-arrow-counterclockwise"></i>
+            Reset
+
+        </a>
+
+    </form>
+
+    <!-- Results Count -->
+
+    <div class="catalog-results">
+
+        <p>
+            <strong>{{ actors|length }}</strong>
+            Actors found
+        </p>
+
+    </div>
+
+    <!-- Actor Cards -->
+
+    {% if actors %}
+
+        <div class="actors-grid">
+
+            {% for actor in actors %}
+
+                {% include "components/actor_card.html" with actor=actor only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-people"></i>
+
+            {% if search %}
+
+                <h3>No actors found</h3>
+
+                <p>No actors match "{{ search }}".</p>
+
+                <a href="{% url 'actor_list' %}"
+                   class="btn btn-outline">
+
+                    Clear Search
+
+                </a>
+
+            {% else %}
+
+                <h3>No actors yet</h3>
+
+                <p>Start building your collection of talented actors.</p>
+
+                <a href="{% url 'actor_create' %}"
+                   class="btn btn-primary">
+
+                    Add Actor
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container page-section">
+
+    <a href="{% if actor %}{% url 'actor_detail' actor.pk %}{% else %}{% url 'actor_list' %}{% endif %}"
+       class="form-back-link">
+
+        <i class="bi bi-arrow-left"></i>
+
+        Back
+
+    </a>
+
+    <div class="page-heading">
+
+        <span class="form-eyebrow">
+
+            MOVIESPACE STUDIO
+
+        </span>
+
+        <h1>{{ page_title }}</h1>
+
+        <p>
+            Manage actor information, biography, and profile image.
+        </p>
+
+    </div>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="editor-form">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="editor-layout">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="editor-main">
+
+                <section class="editor-card">
+
+                    <div class="editor-card-header">
+
+                        <span class="editor-step">01</span>
+
+                        <div>
+
+                            <h2>Actor Information</h2>
+
+                            <p>Enter the actor's basic information.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="editor-card-body">
+
+                        <!-- Actor Name -->
+
+                        <div class="form-field">
+
+                            <label for="{{ form.name.id_for_label }}">
+
+                                Full Name <span>*</span>
+
+                            </label>
+
+                            {{ form.name }}
+
+                            {% for error in form.name.errors %}
+
+                                <p class="field-error">
+                                    {{ error }}
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Biography -->
+
+                        <div class="form-field">
+
+                            <label for="{{ form.bio.id_for_label }}">
+
+                                Biography <span>*</span>
+
+                            </label>
+
+                            {{ form.bio }}
+
+                            {% for error in form.bio.errors %}
+
+                                <p class="field-error">
+                                    {{ error }}
+                                </p>
+
+                            {% endfor %}
+
+                            <p class="form-hint">
+
+                                Write a short biography describing the
+                                actor's career, background, and achievements.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <div class="editor-notice">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <p>
+
+                        Movies can be linked to this actor from the
+                        Add Movie or Edit Movie page.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT COLUMN -->
+
+            <aside class="editor-sidebar">
+
+                <!-- Actor Avatar -->
+
+                <section class="editor-card">
+
+                    <div class="editor-card-header">
+
+                        <span class="editor-step">02</span>
+
+                        <div>
+
+                            <h2>Profile Image</h2>
+
+                            <p>Upload the actor's avatar.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="editor-card-body">
+
+                        <div class="poster-upload avatar-upload"
+                             id="avatar-upload">
+
+                            <img id="avatar-preview"
+                                 src="{% if actor and actor.avatar %}{{ actor.avatar.url }}{% endif %}"
+                                 alt="Actor avatar preview"
+                                 {% if not actor or not actor.avatar %}hidden{% endif %}>
+
+                            <div class="upload-placeholder"
+                                 id="avatar-placeholder"
+                                 {% if actor and actor.avatar %}hidden{% endif %}>
+
+                                <i class="bi bi-person-circle"></i>
+
+                                <strong>Upload Profile Image</strong>
+
+                                <span>
+                                    Click to browse or drop an image
+                                </span>
+
+                                <small>JPG, PNG or WebP</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="file-control">
+
+                            {{ form.avatar }}
+
+                        </div>
+
+                        {% for error in form.avatar.errors %}
+
+                            <p class="field-error">
+                                {{ error }}
+                            </p>
+
+                        {% endfor %}
+
+                        <p class="form-hint">
+
+                            Use a clear portrait of the actor.
+
+                        </p>
+
+                        {% if actor %}
+
+                            <p class="form-hint">
+
+                                Leave unchanged to keep the current image.
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+
+                <!-- Save Actor -->
+
+                <section class="editor-card">
+
+                    <div class="editor-card-body">
+
+                        <h3>
+
+                            {% if actor %}
+
+                                Save your changes
+
+                            {% else %}
+
+                                Ready to publish?
+
+                            {% endif %}
+
+                        </h3>
+
+                        <p class="form-hint">
+
+                            Review the actor's information before saving.
+
+                        </p>
+
+                        <div class="save-actions">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg"></i>
+
+                                {{ submit_label }}
+
+                            </button>
+
+                            <a href="{% if actor %}{% url 'actor_detail' actor.pk %}{% else %}{% url 'actor_list' %}{% endif %}"
+                               class="btn btn-outline">
+
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'js/forms.js' %}" defer></script>
+
+{% endblock %}

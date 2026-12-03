@@ -1,0 +1,509 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container page-section">
+
+    <a href="{% if movie %}{% url 'movie_detail' movie.pk %}{% else %}{% url 'movie_list' %}{% endif %}"
+       class="form-back-link">
+
+        <i class="bi bi-arrow-left"></i>
+        Back
+
+    </a>
+
+    <div class="page-heading">
+
+        <span class="form-eyebrow">MOVIESPACE STUDIO</span>
+
+        <h1>{{ page_title }}</h1>
+
+        <p>
+            Manage movie information, cast, and images.
+        </p>
+
+    </div>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="editor-form">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="editor-layout">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="editor-main">
+
+                <!-- Movie Information -->
+
+                <section class="editor-card">
+
+                    <div class="editor-card-header">
+
+                        <span class="editor-step">01</span>
+
+                        <div>
+                            <h2>Movie Information</h2>
+                            <p>Enter the basic movie details.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="editor-card-body">
+
+                        <div class="form-field">
+
+                            <label for="{{ form.title.id_for_label }}">
+                                Movie Title <span>*</span>
+                            </label>
+
+                            {{ form.title }}
+
+                            {% for error in form.title.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="{{ form.description.id_for_label }}">
+                                Description <span>*</span>
+                            </label>
+
+                            {{ form.description }}
+
+                            {% for error in form.description.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="form-row">
+
+                            <div class="form-field">
+
+                                <label for="{{ form.release_year.id_for_label }}">
+                                    Release Year <span>*</span>
+                                </label>
+
+                                {{ form.release_year }}
+
+                                {% for error in form.release_year.errors %}
+                                    <p class="field-error">{{ error }}</p>
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="{{ form.age_rating.id_for_label }}">
+                                    Age Rating <span>*</span>
+                                </label>
+
+                                {{ form.age_rating }}
+
+                                {% for error in form.age_rating.errors %}
+                                    <p class="field-error">{{ error }}</p>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="{{ form.category.id_for_label }}">
+                                Category <span>*</span>
+                            </label>
+
+                            {{ form.category }}
+
+                            {% for error in form.category.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Cast Selection -->
+
+                <section class="editor-card">
+
+                    <div class="editor-card-header">
+
+                        <span class="editor-step">02</span>
+
+                        <div>
+
+                            <h2>Movie Cast</h2>
+
+                            <p>Select the actors appearing in this movie.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="editor-card-body">
+
+                        <div class="cast-search">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="search"
+                                   id="cast-search"
+                                   placeholder="Search actors..."
+                                   aria-label="Search available actors">
+
+                        </div>
+
+                        <div class="cast-selection"
+                             id="cast-selection">
+
+                            {% for checkbox in form.cast %}
+
+                                <label class="cast-option">
+
+                                    {{ checkbox.tag }}
+
+                                    <span>
+                                        {{ checkbox.choice_label }}
+                                    </span>
+
+                                </label>
+
+                            {% empty %}
+
+                                <div class="form-empty">
+
+                                    <i class="bi bi-people"></i>
+
+                                    <p>No actors available yet.</p>
+
+                                    <a href="{% url 'actor_create' %}"
+                                       class="btn btn-outline"
+                                       target="_blank"
+                                       rel="noopener">
+
+                                        Add Actor
+
+                                    </a>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <p id="cast-no-results"
+                           class="form-hint"
+                           hidden>
+
+                            No matching actors found.
+
+                        </p>
+
+                        {% for error in form.cast.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+
+                        <div class="cast-footer">
+
+                            <span id="selected-cast-count">
+                                0 actors selected
+                            </span>
+
+                            <a href="{% url 'actor_create' %}"
+                               target="_blank"
+                               rel="noopener">
+
+                                <i class="bi bi-plus-lg"></i>
+                                Add New Actor
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+
+            <aside class="editor-sidebar">
+
+                <!-- Featured Image -->
+
+                <section class="editor-card">
+
+                    <div class="editor-card-header">
+
+                        <span class="editor-step">03</span>
+
+                        <div>
+
+                            <h2>Featured Image</h2>
+
+                            <p>Main movie poster.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="editor-card-body">
+
+                        <div class="poster-upload"
+                             id="poster-upload">
+
+                            <img id="poster-preview"
+                                 src="{% if movie and movie.featured_image %}{{ movie.featured_image.url }}{% endif %}"
+                                 alt="Movie poster preview"
+                                 {% if not movie or not movie.featured_image %}hidden{% endif %}>
+
+                            <div class="upload-placeholder"
+                                 id="poster-placeholder"
+                                 {% if movie and movie.featured_image %}hidden{% endif %}>
+
+                                <i class="bi bi-cloud-arrow-up"></i>
+
+                                <strong>Upload Movie Poster</strong>
+
+                                <span>Click to browse or drop an image</span>
+
+                                <small>JPG, PNG or WebP</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="file-control">
+
+                            {{ form.featured_image }}
+
+                        </div>
+
+                        {% for error in form.featured_image.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+
+                        <p class="form-hint">
+                            Recommended poster ratio: 2:3.
+                        </p>
+
+                        {% if movie %}
+
+                            <p class="form-hint">
+                                Leave unchanged to keep the current poster.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+                <!-- Save Movie -->
+
+                <section class="editor-card">
+
+                    <div class="editor-card-body">
+
+                        <h3>
+                            {% if movie %}
+                                Save your changes
+                            {% else %}
+                                Ready to publish?
+                            {% endif %}
+                        </h3>
+
+                        <p class="form-hint">
+
+                            Review the movie information before saving.
+
+                        </p>
+
+                        <div class="save-actions">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg"></i>
+
+                                {{ submit_label }}
+
+                            </button>
+
+                            <a href="{% if movie %}{% url 'movie_detail' movie.pk %}{% else %}{% url 'movie_list' %}{% endif %}"
+                               class="btn btn-outline">
+
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+    <!-- Gallery Management -->
+
+    {% if movie %}
+
+        <section class="editor-card gallery-management"
+                 id="manage-gallery">
+
+            <div class="editor-card-header">
+
+                <span class="editor-step">04</span>
+
+                <div>
+
+                    <h2>Movie Gallery</h2>
+
+                    <p>Add or remove movie gallery images.</p>
+
+                </div>
+
+            </div>
+
+            <div class="editor-card-body">
+
+                {% if gallery %}
+
+                    <div class="gallery-editor-grid">
+
+                        {% for photo in gallery %}
+
+                            <article class="gallery-editor-item">
+
+                                <img src="{{ photo.image.url }}"
+                                     alt="{{ movie.title }} gallery image"
+                                     loading="lazy">
+
+                                <div class="gallery-editor-actions">
+
+                                    <span>
+                                        Image {{ forloop.counter }}
+                                    </span>
+
+                                    <form method="post"
+                                          action="{% url 'gallery_delete' movie.pk photo.pk %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-small"
+                                                aria-label="Remove gallery image">
+
+                                            <i class="bi bi-trash"></i>
+                                            Remove
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="form-empty">
+
+                        <i class="bi bi-images"></i>
+
+                        <p>No gallery images added yet.</p>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- Add Gallery Image -->
+
+                <form method="post"
+                      enctype="multipart/form-data"
+                      action="{% url 'gallery_add' movie.pk %}"
+                      class="gallery-upload-form">
+
+                    {% csrf_token %}
+
+                    {{ gallery_form.non_field_errors }}
+
+                    <div class="form-field">
+
+                        <label for="{{ gallery_form.image.id_for_label }}">
+                            Add Gallery Image
+                        </label>
+
+                        {{ gallery_form.image }}
+
+                        {% for error in gallery_form.image.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-image"></i>
+                        Upload Image
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <div class="editor-notice">
+
+            <i class="bi bi-info-circle"></i>
+
+            <p>
+                You can add gallery images after creating the movie.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'js/forms.js' %}" defer></script>
+
+{% endblock %}
