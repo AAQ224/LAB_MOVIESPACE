@@ -1,3 +1,122 @@
 from django.db import models
-
+from django.db.models import Avg
+from django.core.validators import (MinValueValidator, MaxValueValidator)
 # Create your models here.
+
+class Movie(models.Model):
+
+    class Category(models.TextChoices):
+        ACTION = "ACTION", "Action"
+        COMEDY = "COMEDY", "Comedy"
+        DRAMA = "DRAMA", "Drama"
+        HORROR = "HORROR", "Horror"
+        SCIFI = "SCIFI", "Sci-Fi"
+        ADVENTURE = "ADVENTURE", "Adventure"
+        ROMANCE = "ROMANCE", "Romance"
+        THRILLER = "THRILLER", "Thriller"
+        ANIMATION = "ANIMATION", "Animation"
+        DOCUMENTARY = "DOCUMENTARY", "Documentary"
+        FANTASY = "FANTASY", "Fantasy"
+        CRIME = "CRIME", "Crime"
+        MYSTERY = "MYSTERY", "Mystery"
+
+    class AgeRating(models.TextChoices):
+        G = "G", "G"
+        PG = "PG", "PG"
+        PG13 = "PG-13", "PG-13"
+        AGE16 = "16+", "16+"
+        AGE18 = "18+", "18+"
+
+    title = models.CharField(max_length=255)
+
+    description = models.TextField()
+
+    release_year = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1888)]
+    )
+
+    category = models.CharField(
+        max_length=20,
+        choices=Category.choices
+    )
+
+    age_rating = models.CharField(
+        max_length=10,
+        choices=AgeRating.choices
+    )
+
+    cast = models.ManyToManyField(
+        "actors.Actor",
+        related_name="movies",
+        blank=True
+    )
+
+    featured_image = models.ImageField(
+        upload_to="movies/posters/"
+    )
+
+    class Meta:
+        ordering = ["-release_year", "-id"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def average_rating(self):
+        average = self.reviews.aggregate(
+            average=Avg("score")
+        )["average"]
+
+        return round(average or 0, 1)
+
+
+class Review(models.Model):
+
+    class Score(models.IntegerChoices):
+        ONE = 1, "1 Star"
+        TWO = 2, "2 Stars"
+        THREE = 3, "3 Stars"
+        FOUR = 4, "4 Stars"
+        FIVE = 5, "5 Stars"
+
+    movie = models.ForeignKey(
+        Movie,
+        on_delete=models.CASCADE,
+        related_name="reviews"
+    )
+
+    text = models.TextField()
+
+    score = models.PositiveSmallIntegerField(
+        choices=Score.choices,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(5),
+        ]
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.movie.title} - {self.score}/5"
+
+
+class MovieImage(models.Model):
+
+    movie = models.ForeignKey(
+        Movie,
+        on_delete=models.CASCADE,
+        related_name="gallery"
+    )
+
+    image = models.ImageField(
+        upload_to="movies/gallery/"
+    )
+
+    def __str__(self):
+        return f"{self.movie.title} - Image {self.pk}"

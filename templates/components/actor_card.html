@@ -1,0 +1,46 @@
+<article class="actor-card">
+
+    <a href="{% url 'actor_detail' actor.pk %}"
+       class="actor-avatar">
+
+        {% if actor.avatar %}
+
+            <img src="{{ actor.avatar.url }}"
+                 alt="{{ actor.name }}"
+                 loading="lazy">
+
+        {% else %}
+
+            <div class="image-placeholder">
+                <i class="bi bi-person"></i>
+            </div>
+
+        {% endif %}
+
+    </a>
+
+    <div class="actor-card-content">
+
+        <h3>
+
+            <a href="{% url 'actor_detail' actor.pk %}">
+                {{ actor.name }}
+            </a>
+
+        </h3>
+
+        <p>
+
+            {% if actor.movie_count != None %}
+                {{ actor.movie_count }}
+            {% else %}
+                {{ actor.movies.count }}
+            {% endif %}
+
+            Movies
+
+        </p>
+
+    </div>
+
+</article>

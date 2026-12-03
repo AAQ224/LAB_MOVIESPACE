@@ -23,6 +23,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("apps.core.urls")),
+    path("movies/", include("apps.movies.urls")),
+    path("actors/", include("apps.actors.urls")),
 ]
 
 

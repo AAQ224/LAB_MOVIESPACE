@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}All Movies | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container page-section">
+
+    <div class="catalog-heading">
+
+        <div class="page-heading">
+            <span class="catalog-eyebrow">EXPLORE CINEMA</span>
+            <h1>All Movies</h1>
+            <p>Discover your next favorite movie.</p>
+        </div>
+
+        <a href="{% url 'movie_create' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>
+            Add Movie
+        </a>
+
+    </div>
+
+    <!-- Search and Filters -->
+
+    <form method="get" class="catalog-filters">
+
+        <div class="filter-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="search"
+                   value="{{ search }}"
+                   placeholder="Search movies..."
+                   aria-label="Search movies">
+
+        </div>
+
+        <select name="category" aria-label="Category">
+
+            <option value="">All Categories</option>
+
+            {% for value, label in categories %}
+
+                <option value="{{ value }}"
+                    {% if selected_category == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <select name="age_rating" aria-label="Age rating">
+
+            <option value="">All Age Ratings</option>
+
+            {% for value, label in age_ratings %}
+
+                <option value="{{ value }}"
+                    {% if selected_age_rating == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-funnel"></i>
+            Filter
+        </button>
+
+        <a href="{% url 'movie_list' %}"
+           class="btn btn-outline">
+
+            <i class="bi bi-arrow-counterclockwise"></i>
+            Reset
+
+        </a>
+
+    </form>
+
+    <!-- Results -->
+
+    <div class="catalog-results">
+
+        <p>
+            <strong>{{ movies|length }}</strong>
+            Movies found
+        </p>
+
+    </div>
+
+    {% if movies %}
+
+        <div class="movies-grid">
+
+            {% for movie in movies %}
+
+                {% include "components/movie_card.html" with movie=movie only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-film"></i>
+
+            <h3>No movies found</h3>
+
+            <p>Try changing your search or filters.</p>
+
+            <a href="{% url 'movie_list' %}"
+               class="btn btn-outline">
+
+                Clear Filters
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

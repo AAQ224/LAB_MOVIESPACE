@@ -1,0 +1,73 @@
+<article class="movie-card">
+
+    <a href="{% url 'movie_detail' movie.pk %}"
+       class="movie-poster">
+
+        {% if movie.featured_image %}
+
+            <img src="{{ movie.featured_image.url }}"
+                 alt="{{ movie.title }}"
+                 loading="lazy">
+
+        {% else %}
+
+            <div class="image-placeholder">
+                <i class="bi bi-film"></i>
+            </div>
+
+        {% endif %}
+
+        <span class="poster-age-rating">
+            {{ movie.get_age_rating_display }}
+        </span>
+
+        <div class="poster-overlay">
+
+            <span>
+                <i class="bi bi-play-circle"></i>
+                View Details
+            </span>
+
+        </div>
+
+    </a>
+
+    <div class="movie-card-content">
+
+        <div class="movie-rating">
+
+            <i class="bi bi-star-fill"></i>
+
+            {% with rating=movie.average_rating %}
+
+                {% if rating %}
+                    {{ rating|floatformat:1 }}/5
+                {% else %}
+                    Not rated
+                {% endif %}
+
+            {% endwith %}
+
+        </div>
+
+        <h3>
+
+            <a href="{% url 'movie_detail' movie.pk %}">
+                {{ movie.title }}
+            </a>
+
+        </h3>
+
+        <div class="movie-meta">
+
+            <span>{{ movie.release_year }}</span>
+
+            <span class="meta-dot"></span>
+
+            <span>{{ movie.get_category_display }}</span>
+
+        </div>
+
+    </div>
+
+</article>

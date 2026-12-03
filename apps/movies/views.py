@@ -1,3 +1,221 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.views.decorators.http import require_POST
+from .models import Movie, MovieImage
+from .forms import MovieForm, ReviewForm, MovieImageForm
 
 # Create your views here.
+
+def movie_list(request):
+
+    movies = Movie.objects.all()
+
+    search = request.GET.get("search", "").strip()
+    category = request.GET.get("category", "")
+    age_rating = request.GET.get("age_rating", "")
+
+    if search:
+        movies = movies.filter(title__icontains=search)
+
+    if category:
+        movies = movies.filter(category=category)
+
+    if age_rating:
+        movies = movies.filter(age_rating=age_rating)
+
+    context = {
+        "movies": movies,
+        "search": search,
+        "selected_category": category,
+        "selected_age_rating": age_rating,
+        "categories": Movie.Category.choices,
+        "age_ratings": Movie.AgeRating.choices,
+    }
+
+    return render(request, "movies/all.html", context)
+
+
+def movie_detail(request, pk):
+
+    movie = get_object_or_404(
+        Movie.objects.prefetch_related(
+            "cast",
+            "gallery",
+            "reviews"
+        ),
+        pk=pk
+    )
+
+    if request.method == "POST":
+
+        form = ReviewForm(request.POST)
+
+        if form.is_valid():
+
+            review = form.save(commit=False)
+            review.movie = movie
+            review.save()
+
+            messages.success(
+                request, "Review submitted successfully."
+            )
+
+            return redirect("movie_detail", pk=movie.pk)
+
+    else:
+
+        form = ReviewForm()
+
+    context = {
+        "movie": movie,
+        "cast": movie.cast.all(),
+        "gallery": movie.gallery.all(),
+        "reviews": movie.reviews.all(),
+        "review_form": form,
+    }
+
+    return render(request, "movies/detail.html", context)
+
+
+def movie_create(request):
+
+    if request.method == "POST":
+
+        form = MovieForm(request.POST, request.FILES)
+
+        if form.is_valid():
+
+            movie = form.save()
+
+            messages.success(
+                request, "Movie added successfully."
+            )
+
+            return redirect("movie_detail", pk=movie.pk)
+
+    else:
+
+        form = MovieForm()
+
+    context = {
+        "form": form,
+        "page_title": "Add Movie",
+        "submit_label": "Add Movie",
+    }
+
+    return render(request, "movies/form.html", context)
+
+
+def movie_update(request, pk):
+
+    movie = get_object_or_404(Movie, pk=pk)
+
+    gallery_form = MovieImageForm()
+
+    if request.method == "POST":
+
+        form = MovieForm(
+            request.POST,
+            request.FILES,
+            instance=movie
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request, "Movie updated successfully."
+            )
+
+            return redirect("movie_detail", pk=movie.pk)
+
+    else:
+
+        form = MovieForm(instance=movie)
+
+    context = {
+        "movie": movie,
+        "form": form,
+        "gallery_form": gallery_form,
+        "gallery": movie.gallery.all(),
+        "page_title": "Edit Movie",
+        "submit_label": "Save Changes",
+    }
+
+    return render(request, "movies/form.html", context)
+
+
+def movie_delete(request, pk):
+
+    movie = get_object_or_404(Movie, pk=pk)
+
+    if request.method == "POST":
+
+        movie.delete()
+
+        messages.success(
+            request, "Movie deleted successfully."
+        )
+
+        return redirect("movie_list")
+
+    context = {
+        "movie": movie,
+    }
+
+    return render(request, "movies/delete.html", context)
+
+
+@require_POST
+def gallery_add(request, pk):
+
+    movie = get_object_or_404(Movie, pk=pk)
+
+    form = MovieImageForm(
+        request.POST,
+        request.FILES
+    )
+
+    if form.is_valid():
+
+        image = form.save(commit=False)
+        image.movie = movie
+        image.save()
+
+        messages.success(
+            request, "Gallery image added successfully."
+        )
+
+        return redirect("movie_update", pk=movie.pk)
+
+    context = {
+        "movie": movie,
+        "form": MovieForm(instance=movie),
+        "gallery_form": form,
+        "gallery": movie.gallery.all(),
+        "page_title": "Edit Movie",
+        "submit_label": "Save Changes",
+    }
+
+    return render(request, "movies/form.html", context)
+
+
+@require_POST
+def gallery_delete(request, pk, image_pk):
+
+    movie = get_object_or_404(Movie, pk=pk)
+
+    image = get_object_or_404(
+        MovieImage,
+        pk=image_pk,
+        movie=movie
+    )
+
+    image.delete()
+
+    messages.success(
+        request, "Gallery image removed successfully."
+    )
+
+    return redirect("movie_update", pk=movie.pk)

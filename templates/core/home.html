@@ -1,14 +1,231 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MovieSpace</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% load static %}
 
-    <h1>Welcome to MovieSpace</h1>
-    <p>Discover movies, actors and reviews.</p>
+{% block title %}MovieSpace | Discover Cinema{% endblock %}
 
-</body>
-</html>
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="container hero-content">
+
+        <span class="hero-eyebrow">
+
+            <i class="bi bi-stars"></i>
+
+            YOUR SPACE FOR CINEMA
+
+        </span>
+
+        <h1>
+            Discover your next
+            <span>favorite movie.</span>
+        </h1>
+
+        <p>
+            Explore a world of movies, discover talented actors,
+            and share your thoughts with fellow movie lovers.
+        </p>
+
+        <form method="get"
+              action="{% url 'movie_list' %}"
+              class="hero-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="search"
+                   placeholder="Search for a movie..."
+                   aria-label="Search movies"
+                   required>
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+        </form>
+
+        <div class="hero-actions">
+
+            <a href="{% url 'movie_list' %}"
+               class="btn btn-primary">
+
+                <i class="bi bi-play-circle"></i>
+                Explore Movies
+
+            </a>
+
+            <a href="{% url 'actor_list' %}"
+               class="btn btn-outline">
+
+                <i class="bi bi-people"></i>
+                Browse Actors
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="container home-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">THE COLLECTION</span>
+
+            <h2>Recent Movies</h2>
+
+        </div>
+
+        <a href="{% url 'movie_list' %}">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+    {% if recent_movies %}
+
+        <div class="movies-grid">
+
+            {% for movie in recent_movies %}
+
+                {% include "components/movie_card.html" with movie=movie only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-film"></i>
+
+            <h3>No movies yet</h3>
+
+            <p>Start building your movie collection.</p>
+
+            <a href="{% url 'movie_create' %}"
+               class="btn btn-primary">
+
+                Add Movie
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<section class="container home-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">MEET THE STARS</span>
+
+            <h2>Top Actors</h2>
+
+        </div>
+
+        <a href="{% url 'actor_list' %}">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+    {% if top_actors %}
+
+        <div class="actors-grid">
+
+            {% for actor in top_actors %}
+
+                {% include "components/actor_card.html" with actor=actor only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No featured actors yet</h3>
+
+            <p>Add actors and connect them to movies.</p>
+
+            <a href="{% url 'actor_create' %}"
+               class="btn btn-primary">
+
+                Add Actor
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<section class="container home-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">COMMUNITY VOICES</span>
+
+            <h2>Latest Reviews</h2>
+
+        </div>
+
+    </div>
+
+    {% if latest_reviews %}
+
+        <div class="reviews-grid">
+
+            {% for review in latest_reviews %}
+
+                {% include "components/review_card.html" with review=review show_movie=True only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-chat-square-text"></i>
+
+            <h3>No reviews yet</h3>
+
+            <p>Be the first to share your thoughts about a movie.</p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

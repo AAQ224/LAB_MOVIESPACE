@@ -1,0 +1,55 @@
+<footer class="site-footer">
+
+    <div class="container">
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <a href="{% url 'home' %}" class="brand">
+
+                    <i class="bi bi-camera-reels-fill"></i>
+
+                    <span>Movie<span class="brand-accent">Space</span></span>
+
+                </a>
+
+                <p>
+                    A space for movie lovers to discover cinema,
+                    explore talented actors, and share their opinions.
+                </p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <h3>Explore</h3>
+
+                <a href="{% url 'home' %}">Home</a>
+
+                <a href="{% url 'movie_list' %}">Movies</a>
+
+                <a href="{% url 'actor_list' %}">Actors</a>
+
+            </div>
+
+            <div class="footer-links">
+
+                <h3>Contribute</h3>
+
+                <a href="{% url 'movie_create' %}">
+                    Add Movie
+                </a>
+
+                <a href="{% url 'actor_create' %}">
+                    Add Actor
+                </a>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</footer>

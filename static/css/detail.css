@@ -1,0 +1,404 @@
+/* ==============================
+   Movie Detail Hero
+================================= */
+
+.movie-detail-hero {
+    position: relative;
+    isolation: isolate;
+    padding-block: 35px 65px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+}
+
+.movie-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.movie-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(35px);
+    opacity: 0.22;
+    transform: scale(1.1);
+}
+
+.movie-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        var(--background),
+        rgba(11, 13, 18, 0.7)
+    );
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    margin-bottom: 35px;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+.movie-detail-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: center;
+    gap: 55px;
+}
+
+.detail-poster {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+}
+
+.detail-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-eyebrow {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.movie-information h1 {
+    font-size: clamp(36px, 5vw, 68px);
+    margin-block: 14px 20px;
+    letter-spacing: -1.5px;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.detail-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.age-badge {
+    padding: 2px 9px;
+    border: 1px solid var(--muted);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.detail-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.detail-rating i {
+    color: var(--primary);
+    font-size: 27px;
+}
+
+.detail-rating strong {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.detail-rating span,
+.detail-rating small {
+    color: var(--muted);
+}
+
+.movie-information h2 {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.detail-description {
+    max-width: 850px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.detail-description p + p {
+    margin-top: 12px;
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+
+/* ==============================
+   Detail Sections
+================================= */
+
+.detail-section {
+    padding-top: 60px;
+    scroll-margin-top: 100px;
+}
+
+.section-count {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==============================
+   Movie Gallery
+================================= */
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.gallery-item {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.gallery-item:hover img {
+    transform: scale(1.05);
+}
+
+.gallery-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    color: white;
+    font-size: 25px;
+    transition: var(--transition);
+}
+
+.gallery-item:hover .gallery-overlay,
+.gallery-item:focus-visible .gallery-overlay {
+    opacity: 1;
+}
+
+
+/* ==============================
+   Gallery Lightbox
+================================= */
+
+.gallery-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(95vw, 1200px);
+    max-height: 90vh;
+    padding: 0;
+    background: transparent;
+    border: none;
+    overflow: visible;
+}
+
+.gallery-lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.92);
+}
+
+.gallery-lightbox img {
+    width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+}
+
+.gallery-lightbox button {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+    z-index: 2;
+}
+
+
+/* ==============================
+   Review Form
+================================= */
+
+.review-form-card {
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.review-form-card h2 {
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.review-form-intro {
+    color: var(--muted);
+    margin-bottom: 28px;
+}
+
+.review-form-field {
+    margin-bottom: 24px;
+}
+
+.review-form-field > label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.review-form-field textarea {
+    width: 100%;
+    min-height: 140px;
+    resize: vertical;
+    padding: 15px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+
+.review-form-field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.star-rating {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rating-choice {
+    position: relative;
+    cursor: pointer;
+}
+
+.rating-choice input {
+    position: absolute;
+    opacity: 0;
+}
+
+.rating-choice span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    transition: var(--transition);
+}
+
+.rating-choice input:checked + span {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(245, 197, 24, 0.08);
+}
+
+.rating-choice input:focus-visible + span {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.rating-choice:hover span {
+    border-color: var(--primary);
+}
+
+.field-error,
+.errorlist {
+    color: #f87171;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+
+/* ==============================
+   Responsive
+================================= */
+
+@media (max-width: 900px) {
+
+    .movie-detail-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .movie-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-poster {
+        width: min(65%, 280px);
+        margin-inline: auto;
+    }
+
+    .movie-information h1 {
+        font-size: 36px;
+    }
+
+    .detail-section {
+        padding-top: 35px;
+    }
+
+    .review-form-card {
+        padding: 20px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

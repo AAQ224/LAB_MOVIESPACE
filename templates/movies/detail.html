@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ movie.title }} | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<link rel="stylesheet" href="{% static 'css/detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Movie Hero -->
+
+<section class="movie-detail-hero">
+
+    <div class="movie-backdrop">
+
+        {% if movie.featured_image %}
+            <img src="{{ movie.featured_image.url }}"
+                 alt="">
+        {% endif %}
+
+    </div>
+
+    <div class="container">
+
+        <a href="{% url 'movie_list' %}"
+           class="back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Movies
+
+        </a>
+
+        <div class="movie-detail-layout">
+
+            <!-- Movie Poster -->
+
+            <div class="detail-poster">
+
+                {% if movie.featured_image %}
+
+                    <img src="{{ movie.featured_image.url }}"
+                         alt="{{ movie.title }}">
+
+                {% endif %}
+
+            </div>
+
+            <!-- Movie Information -->
+
+            <div class="movie-information">
+
+                <span class="detail-eyebrow">
+                    MOVIESPACE COLLECTION
+                </span>
+
+                <h1>{{ movie.title }}</h1>
+
+                <div class="detail-meta">
+
+                    <span>
+                        <i class="bi bi-calendar3"></i>
+                        {{ movie.release_year }}
+                    </span>
+
+                    <span>
+                        {{ movie.get_category_display }}
+                    </span>
+
+                    <span class="age-badge">
+                        {{ movie.get_age_rating_display }}
+                    </span>
+
+                </div>
+
+                <div class="detail-rating">
+
+                    <i class="bi bi-star-fill"></i>
+
+                    {% with rating=movie.average_rating %}
+
+                        {% if rating %}
+
+                            <strong>{{ rating|floatformat:1 }}</strong>
+                            <span>/ 5</span>
+
+                        {% else %}
+
+                            <span>Not rated yet</span>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                    <small>
+                        ({{ reviews|length }} reviews)
+                    </small>
+
+                </div>
+
+                <h2>Overview</h2>
+
+                <div class="detail-description">
+                    {{ movie.description|linebreaks }}
+                </div>
+
+                <div class="detail-actions">
+
+                    <a href="#write-review"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-star"></i>
+                        Write a Review
+
+                    </a>
+
+                    <a href="{% url 'movie_update' movie.pk %}"
+                       class="btn btn-secondary">
+
+                        <i class="bi bi-pencil"></i>
+                        Edit Movie
+
+                    </a>
+
+                    <a href="{% url 'movie_delete' movie.pk %}"
+                       class="btn btn-danger">
+
+                        <i class="bi bi-trash"></i>
+                        Delete
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Movie Cast -->
+
+<section class="container detail-section">
+
+    <div class="section-heading">
+
+        <h2>Cast</h2>
+
+        <span class="section-count">
+            {{ cast|length }} Actors
+        </span>
+
+    </div>
+
+    {% if cast %}
+
+        <div class="actors-grid">
+
+            {% for actor in cast %}
+
+                {% include "components/actor_card.html" with actor=actor only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No cast added yet</h3>
+
+            <a href="{% url 'movie_update' movie.pk %}"
+               class="btn btn-outline">
+                Edit Movie
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Movie Gallery -->
+
+<section class="container detail-section">
+
+    <div class="section-heading">
+
+        <h2>Gallery</h2>
+
+        <a href="{% url 'movie_update' movie.pk %}">
+            Manage Gallery
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+    {% if gallery %}
+
+        <div class="gallery-grid">
+
+            {% for photo in gallery %}
+
+                <button type="button"
+                        class="gallery-item"
+                        data-gallery-src="{{ photo.image.url }}"
+                        aria-label="Open gallery image">
+
+                    <img src="{{ photo.image.url }}"
+                         alt="{{ movie.title }} gallery image"
+                         loading="lazy">
+
+                    <span class="gallery-overlay">
+                        <i class="bi bi-arrows-fullscreen"></i>
+                    </span>
+
+                </button>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-images"></i>
+
+            <h3>No gallery images yet</h3>
+
+            <p>Explore more scenes by adding gallery images.</p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Reviews -->
+
+<section class="container detail-section">
+
+    <div class="section-heading">
+
+        <h2>Reviews</h2>
+
+        <span class="section-count">
+            {{ reviews|length }} Reviews
+        </span>
+
+    </div>
+
+    {% if reviews %}
+
+        <div class="reviews-grid">
+
+            {% for review in reviews %}
+
+                {% include "components/review_card.html" with review=review only %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-chat-square-text"></i>
+
+            <h3>No reviews yet</h3>
+
+            <p>Be the first to review this movie.</p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Write Review -->
+
+<section class="container detail-section" id="write-review">
+
+    <div class="review-form-card">
+
+        <h2>Write a Review</h2>
+
+        <p class="review-form-intro">
+            Share your opinion about {{ movie.title }}.
+        </p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ review_form.non_field_errors }}
+
+            <div class="review-form-field">
+
+                <label>Rating</label>
+
+                <div class="star-rating">
+
+                    {% for radio in review_form.score %}
+
+                        <label class="rating-choice">
+
+                            {{ radio.tag }}
+
+                            <span>
+                                <i class="bi bi-star-fill"></i>
+                                {{ radio.choice_label }}
+                            </span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+                {% for error in review_form.score.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <div class="review-form-field">
+
+                <label for="{{ review_form.text.id_for_label }}">
+                    Your Review
+                </label>
+
+                {{ review_form.text }}
+
+                {% for error in review_form.text.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+
+                <i class="bi bi-send"></i>
+                Submit Review
+
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- Gallery Lightbox -->
+
+<dialog id="gallery-lightbox" class="gallery-lightbox">
+
+    <button type="button"
+            id="lightbox-close"
+            aria-label="Close image">
+
+        <i class="bi bi-x-lg"></i>
+
+    </button>
+
+    <img id="lightbox-image"
+         src=""
+         alt="Gallery preview">
+
+</dialog>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'js/gallery.js' %}" defer></script>
+
+{% endblock %}

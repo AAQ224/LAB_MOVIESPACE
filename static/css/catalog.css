@@ -1,0 +1,150 @@
+/* ==============================
+   Catalog Header
+================================= */
+
+.catalog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.catalog-heading .page-heading {
+    margin-bottom: 0;
+}
+
+.catalog-eyebrow {
+    display: block;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+
+/* ==============================
+   Search and Filters
+================================= */
+
+.catalog-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+}
+
+.filter-search {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 220px;
+    gap: 12px;
+    padding: 0 14px;
+    min-height: 46px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.filter-search i {
+    color: var(--muted);
+}
+
+.filter-search input {
+    width: 100%;
+    min-width: 0;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+.filter-search:focus-within {
+    border-color: var(--primary);
+}
+
+.catalog-filters select {
+    min-height: 46px;
+    min-width: 150px;
+    padding: 10px 14px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.catalog-filters select:focus {
+    border-color: var(--primary);
+}
+
+.catalog-filters .btn {
+    min-height: 46px;
+}
+
+
+/* ==============================
+   Search Results
+================================= */
+
+.catalog-results {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.catalog-results strong {
+    color: var(--text);
+}
+
+.empty-state .btn {
+    margin-top: 20px;
+}
+
+
+/* ==============================
+   Responsive
+================================= */
+
+@media (max-width: 768px) {
+
+    .catalog-heading {
+        flex-wrap: wrap;
+    }
+
+    .filter-search {
+        flex-basis: 100%;
+    }
+
+    .catalog-filters select {
+        flex: 1;
+        min-width: 130px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .catalog-filters {
+        padding: 14px;
+    }
+
+    .catalog-filters select {
+        width: 100%;
+    }
+
+    .catalog-filters .btn {
+        flex: 1;
+    }
+
+}

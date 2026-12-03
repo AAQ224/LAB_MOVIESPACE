@@ -1,0 +1,179 @@
+/* ==============================
+   Hero Section
+================================= */
+
+.hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 550px;
+    padding-block: 80px;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 85% 30%,
+            rgba(245, 197, 24, 0.12),
+            transparent 50%
+        ),
+        linear-gradient(
+            115deg,
+            #0b0d12 20%,
+            #151a26 70%,
+            #222735 100%
+        );
+    border-bottom: 1px solid var(--border);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(245, 197, 24, 0.25);
+    border-radius: 6px;
+    background: rgba(245, 197, 24, 0.06);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    max-width: 780px;
+    font-size: clamp(42px, 6vw, 84px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--primary);
+}
+
+.hero p {
+    max-width: 580px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+.hero-search {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 550px;
+    padding: 7px;
+    padding-left: 18px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.hero-search > i {
+    color: var(--muted);
+}
+
+.hero-search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    outline: none;
+}
+
+.hero-search:focus-within {
+    border-color: var(--primary);
+}
+
+.hero-search input::placeholder {
+    color: var(--muted);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+
+/* ==============================
+   Homepage Sections
+================================= */
+
+.home-section {
+    padding-top: 65px;
+}
+
+.section-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--primary);
+}
+
+.home-section .section-heading h2 {
+    font-size: 32px;
+}
+
+.home-section .empty-state .btn {
+    margin-top: 20px;
+}
+
+
+/* ==============================
+   Responsive
+================================= */
+
+@media (max-width: 768px) {
+
+    .hero {
+        min-height: 480px;
+        padding-block: 55px;
+    }
+
+    .hero h1 {
+        letter-spacing: -1px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .home-section {
+        padding-top: 40px;
+    }
+
+    .home-section .section-heading h2 {
+        font-size: 25px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .hero h1 {
+        font-size: 42px;
+    }
+
+    .hero-search {
+        gap: 8px;
+    }
+
+    .hero-search .btn {
+        padding-inline: 12px;
+    }
+
+}

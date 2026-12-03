@@ -1,0 +1,44 @@
+<article class="review-card">
+
+    <div class="review-header">
+
+        <div class="review-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div class="review-author">
+
+            <strong>MovieSpace Visitor</strong>
+
+            <span>{{ review.created_at|date:"M d, Y" }}</span>
+
+        </div>
+
+        <div class="review-score">
+
+            <i class="bi bi-star-fill"></i>
+
+            {{ review.score }}/5
+
+        </div>
+
+    </div>
+
+    <p class="review-text">
+        {{ review.text|linebreaksbr }}
+    </p>
+
+    {% if show_movie %}
+
+        <a href="{% url 'movie_detail' review.movie.pk %}"
+           class="review-movie">
+
+            <i class="bi bi-film"></i>
+
+            {{ review.movie.title }}
+
+        </a>
+
+    {% endif %}
+
+</article>

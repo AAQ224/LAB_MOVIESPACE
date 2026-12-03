@@ -1,0 +1,66 @@
+<header class="site-header">
+
+    <nav class="navbar container">
+
+        <a href="{% url 'home' %}" class="brand">
+
+            <i class="bi bi-camera-reels-fill"></i>
+
+            <span>Movie<span class="brand-accent">Space</span></span>
+
+        </a>
+
+        <button type="button"
+                class="menu-toggle"
+                id="menu-toggle"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+                aria-controls="nav-links">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <div class="nav-links" id="nav-links">
+
+            {% with current=request.resolver_match.url_name %}
+
+                <a href="{% url 'home' %}"
+                   class="nav-link {% if current == 'home' %}active{% endif %}">
+
+                    <i class="bi bi-house-door"></i>
+                    Home
+
+                </a>
+
+                <a href="{% url 'movie_list' %}"
+                   class="nav-link {% if current == 'movie_list' or current == 'movie_detail' or current == 'movie_update' or current == 'movie_create' or current == 'movie_delete' %}active{% endif %}">
+
+                    <i class="bi bi-film"></i>
+                    Movies
+
+                </a>
+
+                <a href="{% url 'actor_list' %}"
+                   class="nav-link {% if current == 'actor_list' or current == 'actor_detail' or current == 'actor_create' or current == 'actor_update' or current == 'actor_delete' %}active{% endif %}">
+
+                    <i class="bi bi-people"></i>
+                    Actors
+
+                </a>
+
+            {% endwith %}
+
+        </div>
+
+        <a href="{% url 'movie_create' %}"
+           class="btn btn-primary nav-action">
+
+            <i class="bi bi-plus-lg"></i>
+            Add Movie
+
+        </a>
+
+    </nav>
+
+</header>
