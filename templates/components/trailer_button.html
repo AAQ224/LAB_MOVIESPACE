@@ -1,0 +1,7 @@
+{% with video_id=movie.trailer_video_id %}
+    {% if video_id %}
+        <a href="https://www.youtube.com/watch?v={{ video_id }}" data-trailer="{{ video_id }}" data-movie-title="{{ movie.title }}" class="btn btn-primary">
+            {% include "components/icon.html" with name="play" only %} Watch Trailer
+        </a>
+    {% endif %}
+{% endwith %}

@@ -63,45 +63,7 @@
 
             <div class="actor-information">
 
-                <span class="detail-eyebrow">
-
-                    MOVIESPACE TALENT
-
-                </span>
-
                 <h1>{{ actor.name }}</h1>
-
-                <div class="actor-stats">
-
-                    <div class="actor-stat">
-
-                        <i class="bi bi-film"></i>
-
-                        <div>
-
-                            <strong>{{ movies|length }}</strong>
-
-                            <span>Movies</span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="actor-stat">
-
-                        <i class="bi bi-person-video3"></i>
-
-                        <div>
-
-                            <strong>Actor</strong>
-
-                            <span>Profession</span>
-
-                        </div>
-
-                    </div>
-
-                </div>
 
                 <h2>Biography</h2>
 
@@ -123,7 +85,7 @@
                     </a>
 
                     <a href="{% url 'actor_update' actor.pk %}"
-                       class="btn btn-secondary">
+                       class="btn btn-quiet">
 
                         <i class="bi bi-pencil"></i>
 
@@ -132,7 +94,7 @@
                     </a>
 
                     <a href="{% url 'actor_delete' actor.pk %}"
-                       class="btn btn-danger">
+                       class="btn btn-quiet">
 
                         <i class="bi bi-trash"></i>
 
@@ -158,21 +120,11 @@
 
     <div class="section-heading">
 
-        <div>
-
-            <span class="actor-section-eyebrow">
-
-                ON THE BIG SCREEN
-
-            </span>
-
-            <h2>Filmography</h2>
-
-        </div>
+        <h2>Filmography</h2>
 
         <span class="section-count">
 
-            {{ movies|length }} Movies
+            {{ movies|length }} film{{ movies|length|pluralize }}
 
         </span>
 

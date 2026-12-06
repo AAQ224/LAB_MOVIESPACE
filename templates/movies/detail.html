@@ -1,11 +1,13 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static media_display %}
 
 {% block title %}{{ movie.title }} | MovieSpace{% endblock %}
+{% block body_class %}immersive-page{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/cards.css' %}">
 <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/photoswipe/photoswipe.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -14,14 +16,7 @@
 
 <section class="movie-detail-hero">
 
-    <div class="movie-backdrop">
-
-        {% if movie.featured_image %}
-            <img src="{{ movie.featured_image.url }}"
-                 alt="">
-        {% endif %}
-
-    </div>
+    {% include "components/backdrop.html" with movie=movie priority=True only %}
 
     <div class="container">
 
@@ -95,7 +90,7 @@
                     {% endwith %}
 
                     <small>
-                        ({{ reviews|length }} reviews)
+                        ({{ reviews|length }} review{{ reviews|length|pluralize }})
                     </small>
 
                 </div>
@@ -107,9 +102,10 @@
                 </div>
 
                 <div class="detail-actions">
+                    {% include "components/trailer_button.html" with movie=movie only %}
 
                     <a href="#write-review"
-                       class="btn btn-primary">
+                       class="btn btn-outline">
 
                         <i class="bi bi-star"></i>
                         Write a Review
@@ -117,7 +113,7 @@
                     </a>
 
                     <a href="{% url 'movie_update' movie.pk %}"
-                       class="btn btn-secondary">
+                       class="btn btn-quiet">
 
                         <i class="bi bi-pencil"></i>
                         Edit Movie
@@ -125,7 +121,7 @@
                     </a>
 
                     <a href="{% url 'movie_delete' movie.pk %}"
-                       class="btn btn-danger">
+                       class="btn btn-quiet">
 
                         <i class="bi bi-trash"></i>
                         Delete
@@ -152,7 +148,7 @@
         <h2>Cast</h2>
 
         <span class="section-count">
-            {{ cast|length }} Actors
+            {{ cast|length }} Actor{{ cast|length|pluralize }}
         </span>
 
     </div>
@@ -206,25 +202,27 @@
 
     {% if gallery %}
 
-        <div class="gallery-grid">
+        <div class="gallery-grid" data-photo-gallery>
 
             {% for photo in gallery %}
+                {% with size=photo.image|image_size %}
 
-                <button type="button"
-                        class="gallery-item"
-                        data-gallery-src="{{ photo.image.url }}"
-                        aria-label="Open gallery image">
+                <a class="gallery-item"
+                   href="{{ photo.image.url }}"
+                   {% if size %}data-pswp-width="{{ size.0 }}" data-pswp-height="{{ size.1 }}"{% endif %}
+                   aria-label="Open still {{ forloop.counter }} from {{ movie.title }}">
 
                     <img src="{{ photo.image.url }}"
                          alt="{{ movie.title }} gallery image"
                          loading="lazy">
 
                     <span class="gallery-overlay">
-                        <i class="bi bi-arrows-fullscreen"></i>
+                        {% include "components/icon.html" with name="maximize" only %}
                     </span>
 
-                </button>
+                </a>
 
+                {% endwith %}
             {% endfor %}
 
         </div>
@@ -255,7 +253,7 @@
         <h2>Reviews</h2>
 
         <span class="section-count">
-            {{ reviews|length }} Reviews
+            {{ reviews|length }} Review{{ reviews|length|pluralize }}
         </span>
 
     </div>
@@ -307,11 +305,11 @@
 
             {{ review_form.non_field_errors }}
 
-            <div class="review-form-field">
+            <fieldset class="review-form-field">
 
-                <label>Rating</label>
+                <legend>Rating</legend>
 
-                <div class="star-rating">
+                <div class="star-rating" data-star-rating>
 
                     {% for radio in review_form.score %}
 
@@ -319,8 +317,8 @@
 
                             {{ radio.tag }}
 
-                            <span>
-                                <i class="bi bi-star-fill"></i>
+                            <span class="rating-symbol" aria-hidden="true">★</span>
+                            <span class="sr-only">
                                 {{ radio.choice_label }}
                             </span>
 
@@ -329,12 +327,13 @@
                     {% endfor %}
 
                 </div>
+                <output class="rating-readout" data-rating-readout aria-live="polite">Choose a score</output>
 
                 {% for error in review_form.score.errors %}
                     <p class="field-error">{{ error }}</p>
                 {% endfor %}
 
-            </div>
+            </fieldset>
 
             <div class="review-form-field">
 
@@ -364,28 +363,10 @@
 </section>
 
 
-<!-- Gallery Lightbox -->
-
-<dialog id="gallery-lightbox" class="gallery-lightbox">
-
-    <button type="button"
-            id="lightbox-close"
-            aria-label="Close image">
-
-        <i class="bi bi-x-lg"></i>
-
-    </button>
-
-    <img id="lightbox-image"
-         src=""
-         alt="Gallery preview">
-
-</dialog>
-
 {% endblock %}
 
 {% block extra_js %}
 
-<script src="{% static 'js/gallery.js' %}" defer></script>
+<script src="{% static 'js/gallery.js' %}" type="module"></script>
 
 {% endblock %}

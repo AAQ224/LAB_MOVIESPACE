@@ -1,0 +1,31 @@
+<section class="container home-section shelf shelf-{{ kind }}" aria-labelledby="{{ rail_id }}-heading" data-rail>
+    <div class="section-heading">
+        <h2 id="{{ rail_id }}-heading">{{ title }}</h2>
+        <div class="rail-heading-actions">
+            <a href="{{ browse_url }}">View all {% include "components/icon.html" with name="arrow-up-right" only %}</a>
+            {% if entries|length > 1 %}
+                <div class="rail-controls" data-rail-controls hidden>
+                    <button type="button" data-rail-step="-1" aria-controls="{{ rail_id }}" aria-label="Scroll {{ title }} left">{% include "components/icon.html" with name="chevron-left" only %}</button>
+                    <button type="button" data-rail-step="1" aria-controls="{{ rail_id }}" aria-label="Scroll {{ title }} right">{% include "components/icon.html" with name="chevron-right" only %}</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if entries %}
+        <div class="discovery-rail" id="{{ rail_id }}" data-rail-track>
+            <div class="shelf-items" data-rail-items>
+                {% for entry in entries %}
+                    <div class="shelf-item">
+                        {% if kind == "actor" %}
+                            {% include "components/actor_card.html" with actor=entry only %}
+                        {% else %}
+                            {% include "components/movie_card.html" with movie=entry only %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <p class="empty-state">Nothing to show here yet.</p>
+    {% endif %}
+</section>

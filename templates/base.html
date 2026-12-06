@@ -10,7 +10,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#0b0d12">
+    <meta name="theme-color" content="#08090c">
 
     <title>
         {% block title %}MovieSpace{% endblock %}
@@ -18,27 +18,18 @@
     <link rel="icon" type="image/svg+xml"
       href="{% static 'images/favicon.svg' %}">
 
-    <link rel="preconnect"
-          href="https://fonts.googleapis.com">
-
-    <link rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
 
     <link rel="stylesheet"
           href="{% static 'css/base.css' %}">
 
     {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/cinema.css' %}">
+    <link rel="stylesheet" href="{% static 'css/streaming.css' %}">
 
 </head>
 
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
     {% include "components/navbar.html" %}
 
@@ -50,7 +41,7 @@
 
                 {% for message in messages %}
 
-                    <div class="alert {{ message.tags }}">
+                    <div class="alert {{ message.tags }}" role="status">
 
                         <i class="bi bi-info-circle"></i>
 
@@ -75,8 +66,12 @@
     </main>
 
     {% include "components/footer.html" %}
+    {% include "components/trailer_dialog.html" %}
 
     <script src="{% static 'js/main.js' %}" defer></script>
+    <script src="{% static 'js/cinema.js' %}" defer></script>
+    <script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+    <script src="{% static 'js/editorial-motion.js' %}" defer></script>
 
     {% block extra_js %}{% endblock %}
 

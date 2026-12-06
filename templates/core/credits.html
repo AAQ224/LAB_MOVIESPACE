@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Credits | MovieSpace{% endblock %}
+{% block content %}
+<section class="container page-section credits-page">
+    <div class="page-heading"><h1>Credits</h1></div>
+    <h2>Film artwork</h2>
+    <p>The educational catalog sources its existing studio posters and stills from <a href="https://www.themoviedb.org/">The Movie Database</a>. MovieSpace is independent of TMDB and the studios represented.</p>
+
+    <h2>Portrait photography</h2>
+    <p>Portraits are available through Wikimedia Commons. Local JPEG copies were recompressed, and larger images were resized while preserving their native proportions.</p>
+    <ul class="portrait-credits">
+        {% for portrait in portraits %}
+            <li>
+                <strong>{{ portrait.actor }}</strong>
+                <span>{{ portrait.author }}</span>
+                <span><a href="{{ portrait.source }}">Original photograph</a> · <a href="{{ portrait.license_url }}">{{ portrait.license_name }}</a></span>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h2>Frontend</h2>
+    <p>The feature transition builds on the reveal in the <a href="https://github.com/8bsite/film-festival-website-template">8B film festival template</a>. MovieSpace uses <a href="https://swiperjs.com/">Swiper</a>, <a href="https://gsap.com/">GSAP</a>, <a href="https://photoswipe.com/">PhotoSwipe</a>, and <a href="https://lucide.dev/">Lucide</a>.</p>
+</section>
+{% endblock %}

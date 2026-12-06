@@ -1,44 +1,26 @@
+{% load review_display %}
 <article class="review-card">
-
-    <div class="review-header">
-
-        <div class="review-avatar">
+    <header class="review-header">
+        <span class="review-avatar" aria-hidden="true">
             <i class="bi bi-person-fill"></i>
-        </div>
-
+        </span>
         <div class="review-author">
-
-            <strong>MovieSpace Visitor</strong>
-
-            <span>{{ review.created_at|date:"M d, Y" }}</span>
-
+            <strong>Guest</strong>
+            <time class="review-date" datetime="{{ review.created_at|date:'c' }}">
+                {{ review.created_at|date:"M d, Y" }}
+            </time>
         </div>
+        {% if review.text|is_demo_review %}<span class="review-demo">Demo review</span>{% endif %}
+    </header>
 
-        <div class="review-score">
-
-            <i class="bi bi-star-fill"></i>
-
-            {{ review.score }}/5
-
-        </div>
-
+    <div class="review-stars" role="img" aria-label="{{ review.score }} out of 5 stars">
+        {% for star in "12345" %}
+            <span aria-hidden="true">{% if forloop.counter <= review.score %}&#9733;{% else %}&#9734;{% endif %}</span>
+        {% endfor %}
     </div>
-
-    <p class="review-text">
-        {{ review.text|linebreaksbr }}
-    </p>
+    <p class="review-text">{{ review.text|review_body|linebreaksbr }}</p>
 
     {% if show_movie %}
-
-        <a href="{% url 'movie_detail' review.movie.pk %}"
-           class="review-movie">
-
-            <i class="bi bi-film"></i>
-
-            {{ review.movie.title }}
-
-        </a>
-
+        <a href="{% url 'movie_detail' review.movie.pk %}" class="review-movie">{{ review.movie.title }}</a>
     {% endif %}
-
 </article>

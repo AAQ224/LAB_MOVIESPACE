@@ -8,16 +8,13 @@
 
                 <a href="{% url 'home' %}" class="brand">
 
-                    <i class="bi bi-camera-reels-fill"></i>
+                    {% include "components/icon.html" with name="film" only %}
 
                     <span>Movie<span class="brand-accent">Space</span></span>
 
                 </a>
 
-                <p>
-                    A space for movie lovers to discover cinema,
-                    explore talented actors, and share their opinions.
-                </p>
+                <p><a class="footer-credit" href="{% url 'credits' %}">Image and design credits</a></p>
 
             </div>
 

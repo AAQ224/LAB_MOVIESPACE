@@ -4,7 +4,7 @@
 
         <a href="{% url 'home' %}" class="brand">
 
-            <i class="bi bi-camera-reels-fill"></i>
+            {% include "components/icon.html" with name="film" only %}
 
             <span>Movie<span class="brand-accent">Space</span></span>
 
@@ -17,7 +17,7 @@
                 aria-expanded="false"
                 aria-controls="nav-links">
 
-            <i class="bi bi-list"></i>
+            {% include "components/icon.html" with name="menu" only %}
 
         </button>
 
@@ -53,13 +53,18 @@
 
         </div>
 
-        <a href="{% url 'movie_create' %}"
-           class="btn btn-primary nav-action">
-
-            <i class="bi bi-plus-lg"></i>
-            Add Movie
-
-        </a>
+        <div class="nav-utilities">
+            <a class="nav-search" href="{% url 'movie_list' %}#film-search" aria-label="Search movies">
+                {% include "components/icon.html" with name="search" only %}
+            </a>
+            <details class="add-content">
+                <summary class="btn btn-outline">Add Content</summary>
+                <div class="add-content-links">
+                    <a href="{% url 'movie_create' %}">Add Movie</a>
+                    <a href="{% url 'actor_create' %}">Add Actor</a>
+                </div>
+            </details>
+        </div>
 
     </nav>
 

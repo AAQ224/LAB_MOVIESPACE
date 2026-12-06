@@ -1,0 +1,164 @@
+@font-face {
+    font-family: "Manrope";
+    src: url("../vendor/fonts/manrope/manrope-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+:root {
+    --background: #08090c;
+    --surface: #12141a;
+    --surface-hover: #1b1e26;
+    --primary: #ef5d71;
+    --primary-hover: #ff8c9a;
+    --text: #f6f6fa;
+    --muted: #b9bbc7;
+    --border: #2b2e38;
+    --font-body: "Manrope", system-ui, sans-serif;
+    --font-heading: var(--font-body);
+    --radius: 10px;
+}
+
+.ui-icon { flex: 0 0 auto; width: 1.12em; height: 1.12em; vertical-align: -.14em; }
+.container { width: min(100% - clamp(32px, 8.5vw, 148px), 1470px); }
+h1, h2 { font-weight: 800; }
+.brand { font: 800 clamp(1.15rem, 3vw, 1.5rem)/1 var(--font-body); letter-spacing: -.065em; }
+.brand .ui-icon, .brand-accent { color: var(--primary); }
+.site-header { background: #0b0c10f2; border-bottom: 1px solid #ffffff10; }
+.immersive-page .site-header {
+    background: linear-gradient(#07080cde, #07080c35 79%, transparent);
+    border-color: transparent;
+}
+.immersive-page .site-header:is(.scrolled, :has(.nav-links.open), :has(.add-content[open])) {
+    background: #0b0c10e8;
+    border-color: #ffffff12;
+    backdrop-filter: blur(18px);
+}
+.navbar { min-height: 67px; justify-content: flex-start; gap: clamp(15px, 3vw, 34px); }
+.nav-links { gap: 2px; }
+.nav-link { color: #d3d4db; border-radius: 8px; padding: 9px 11px; font-size: .86rem; transition: color .2s, background .2s; }
+.nav-link.active { color: var(--text); box-shadow: none; background: #ffffff17; }
+.nav-link:hover { color: var(--text); background: #ffffff20; }
+.nav-utilities { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.nav-search {
+    display: grid; place-items: center; width: 38px; height: 40px;
+    border-radius: 9px; color: var(--text); font-size: 1.15rem;
+}
+.nav-search:hover { background: #ffffff19; }
+.navbar .menu-toggle { font-size: 1.25rem; }
+.add-content summary { border-color: #ffffff23; background: #17192285; min-height: 39px; }
+.add-content-links { border-radius: var(--radius); }
+@keyframes navigation-enter { from { opacity: .25; transform: translateY(-5px); } }
+.add-content[open] .add-content-links, .navbar .nav-links.open { animation: navigation-enter .2s ease-out; }
+.btn { border-radius: var(--radius); font-weight: 800; padding-inline: 15px; overflow-wrap: anywhere; }
+.btn-outline { background: #20232d81; border-color: #ffffff20; }
+.btn-primary { color: #11070b; }
+.section-heading { margin-bottom: 12px; gap: 9px; }
+.section-heading h2 { font-size: clamp(1.15rem, 2.05vw, 1.8rem); letter-spacing: -.035em; line-height: 1.14; }
+.section-heading a { color: #d8d9e3; font-size: .79rem; font-weight: 750; }
+.section-heading a:hover { color: var(--primary-hover); }
+.page-section { padding-block: clamp(28px, 4.2vw, 60px); }
+.page-heading h1 { font-size: clamp(2.1rem, 4.6vw, 4rem); line-height: 1.04; letter-spacing: -.05em; }
+.catalog-heading { border-bottom: 0; padding-bottom: 0; margin-bottom: 19px; }
+.catalog-filters {
+    border: 1px solid #ffffff0e;
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 12px;
+}
+.catalog-filters :is(.filter-search, select), .form-control { border-radius: 9px; background: #0d0f15; }
+.catalog-results { font-size: .84rem; margin-block: 18px 12px; }
+.film-catalog { min-width: 0; }
+.film-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(135px, .39fr) minmax(125px, .32fr) auto;
+    align-items: end;
+    gap: 10px;
+    margin: 0;
+}
+.filter-field { display: grid; gap: 4px; min-width: 0; }
+.filter-field label { color: var(--muted); font-size: .74rem; font-weight: 750; }
+.filter-field .filter-search { min-width: 0; }
+.filter-field select { width: 100%; }
+.filter-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#film-search { scroll-margin-top: 120px; }
+.film-results .movies-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(13px, 1.3vw, 20px); }
+.movie-poster, .actor-avatar { border-radius: var(--radius); outline: 1px solid #ffffff16; outline-offset: -1px; }
+.movie-poster, .actor-avatar { transition: box-shadow .25s, outline-color .25s; }
+:is(.movie-poster, .actor-avatar):is(:hover, :focus-visible) { outline-color: #ffffff7d; box-shadow: inset 0 0 0 1px #ffffff35; }
+.movie-card .poster-overlay { background: linear-gradient(transparent 45%, #09090dcc); align-items: flex-end; }
+.poster-overlay span { color: #fff; font-size: .78rem; font-weight: 800; }
+.actor-avatar:hover img, .movie-card:hover .movie-poster img { transform: scale(1.065); }
+.movie-card-content, .actor-card-content { display: grid; gap: 3px; padding: 8px 1px 2px; }
+.movie-card h3, .actor-card h3 { font: 750 clamp(.84rem, 1.36vw, 1.02rem)/1.25 var(--font-body); margin: 0; }
+.movie-meta, .actor-card p, .movie-rating { font-size: .73rem; }
+.movie-rating { grid-row: 3; color: #f4cb78; }
+.poster-age-rating, .age-badge { border-radius: 6px; }
+:is(.movie-information, .actor-information) h1 { font-size: clamp(2.25rem, 5.4vw, 4.65rem); line-height: .99; }
+.movie-detail-hero {
+    padding-top: 102px;
+    background: #10121a;
+    border-bottom: 1px solid #ffffff0e;
+}
+.movie-detail-layout { align-items: center; }
+.movie-detail-hero .movie-backdrop { inset: 0; width: 100%; height: 100%; }
+.movie-detail-hero .movie-backdrop img { object-position: center 34%; }
+.movie-detail-hero .movie-backdrop::after {
+    background: linear-gradient(90deg, #0a0b0eea, #0a0b0ebb 48%, #0a0b0e38),
+        linear-gradient(0deg, #08090c, #08090c45 60%, #08090c70);
+}
+.detail-poster, .actor-detail-avatar { border-radius: var(--radius); box-shadow: 0 19px 43px #0007; }
+.actor-detail-hero { background: radial-gradient(ellipse at 20% 22%, #211d2b, #0b0c10 70%); }
+.actor-backdrop { display: none; }
+.actor-detail-layout { align-items: center; }
+.actor-detail-avatar img { object-position: center 30%; }
+.detail-section { border-color: #ffffff12; }
+.gallery-grid { align-items: start; }
+.gallery-item, .review-card, .review-form-card, .editor-card, .delete-card { border-radius: var(--radius); }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+.review-card { border: 1px solid #ffffff0d; border-top-color: #ffffff22; box-shadow: none; }
+.review-stars { color: #f4cb78; }
+.review-text { color: #dedee7; }
+.review-form-card, .editor-card, .delete-card { background: var(--surface); }
+.editor-card, .delete-card { border-top: 1px solid #ffffff28; box-shadow: none; }
+.editor-card-header { border-bottom: 1px solid var(--border); }
+.editor-main .editor-card { background: var(--surface); }
+.cast-option, .poster-upload, .avatar-upload { border-radius: 9px; }
+.site-footer { background: #0d0e13; }
+.footer-content { padding-block: 18px; }
+.footer-credit { color: var(--muted); font-size: .75rem; }
+.credits-page h2 { margin-block: 30px 9px; }
+.credits-page a { text-decoration: underline; text-underline-offset: .16em; }
+.credits-page p { max-width: 68ch; }
+.portrait-credits { list-style: none; margin-top: 16px; }
+.portrait-credits li { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px; border-top: 1px solid var(--border); padding: 9px 0; overflow-wrap: anywhere; }
+
+@view-transition { navigation: auto; }
+@keyframes page-arrive { from { opacity: 0; } }
+::view-transition-new(root) { animation: page-arrive .22s ease both; }
+::view-transition-old(root) { animation-duration: .18s; }
+
+@media (max-width: 1179px) {
+    .film-results .movies-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .film-results .movies-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+    .navbar { gap: 5px; }
+    .navbar .nav-links { justify-content: flex-start; }
+    .nav-utilities { gap: 4px; }
+    .navbar .brand { font-size: 1.06rem; }
+    .film-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .film-filters > :first-child, .filter-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+    .film-results .movies-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .movie-detail-hero { padding-top: 90px; }
+    .movie-detail-hero .movie-backdrop::after { background: linear-gradient(0deg, #08090c 12%, #08090cdd 55%, #08090c50); }
+    .portrait-credits li { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (max-width: 375px) { .nav-search { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(root), ::view-transition-old(root) { animation: none; }
+}

@@ -21,9 +21,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: blur(35px);
-    opacity: 0.22;
-    transform: scale(1.1);
+    object-position: center 36%;
 }
 
 .movie-backdrop::after {
@@ -320,33 +318,6 @@
 .rating-choice input {
     position: absolute;
     opacity: 0;
-}
-
-.rating-choice span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 15px;
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--muted);
-    transition: var(--transition);
-}
-
-.rating-choice input:checked + span {
-    border-color: var(--primary);
-    color: var(--primary);
-    background: rgba(245, 197, 24, 0.08);
-}
-
-.rating-choice input:focus-visible + span {
-    outline: 2px solid var(--primary);
-    outline-offset: 3px;
-}
-
-.rating-choice:hover span {
-    border-color: var(--primary);
 }
 
 .field-error,

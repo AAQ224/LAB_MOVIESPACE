@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db.models import Avg
 from django.views.decorators.http import require_POST
 from .models import Movie, MovieImage
 from .forms import MovieForm, ReviewForm, MovieImageForm
@@ -8,7 +9,7 @@ from .forms import MovieForm, ReviewForm, MovieImageForm
 
 def movie_list(request):
 
-    movies = Movie.objects.all()
+    movies = Movie.objects.annotate(review_average=Avg("reviews__score")).order_by("-release_year", "-pk")
 
     search = request.GET.get("search", "").strip()
     category = request.GET.get("category", "")
@@ -38,7 +39,7 @@ def movie_list(request):
 def movie_detail(request, pk):
 
     movie = get_object_or_404(
-        Movie.objects.prefetch_related(
+        Movie.objects.annotate(review_average=Avg("reviews__score")).prefetch_related(
             "cast",
             "gallery",
             "reviews"

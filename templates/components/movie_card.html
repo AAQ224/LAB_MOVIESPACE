@@ -1,7 +1,8 @@
 <article class="movie-card">
 
     <a href="{% url 'movie_detail' movie.pk %}"
-       class="movie-poster">
+       class="movie-poster"
+       aria-label="View details for {{ movie.title }}">
 
         {% if movie.featured_image %}
 
@@ -24,7 +25,6 @@
         <div class="poster-overlay">
 
             <span>
-                <i class="bi bi-play-circle"></i>
                 View Details
             </span>
 

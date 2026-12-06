@@ -11,9 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             menuToggle.setAttribute("aria-expanded", isOpen);
 
-            menuToggle.innerHTML = isOpen
-                ? '<i class="bi bi-x-lg"></i>'
-                : '<i class="bi bi-list"></i>';
+            const icon = menuToggle.querySelector("use");
+            const sprite = icon.getAttribute("href").split("#")[0];
+            icon.setAttribute("href", sprite + (isOpen ? "#x" : "#menu"));
 
         });
 

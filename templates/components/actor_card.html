@@ -32,12 +32,10 @@
         <p>
 
             {% if actor.movie_count != None %}
-                {{ actor.movie_count }}
+                {{ actor.movie_count }} Movie{{ actor.movie_count|pluralize }}
             {% else %}
-                {{ actor.movies.count }}
+                {% with count=actor.movies.count %}{{ count }} Movie{{ count|pluralize }}{% endwith %}
             {% endif %}
-
-            Movies
 
         </p>
 

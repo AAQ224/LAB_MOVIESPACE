@@ -1,0 +1,10 @@
+{% load media_display %}
+<div class="movie-backdrop" aria-hidden="true">
+    {% with still=movie.gallery.all.0 %}
+        {% with size=still.image|image_size %}
+        {% if size and size.0 > size.1 %}
+            <img src="{{ still.image.url }}" alt="" {% if priority %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        {% endif %}
+        {% endwith %}
+    {% endwith %}
+</div>

@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import Avg
 from django.core.validators import (MinValueValidator, MaxValueValidator)
+from .trailers import validate_youtube_url, youtube_video_id
 # Create your models here.
 
 class Movie(models.Model):
@@ -30,6 +31,8 @@ class Movie(models.Model):
     title = models.CharField(max_length=255)
 
     description = models.TextField()
+
+    trailer_url = models.URLField(blank=True, validators=[validate_youtube_url])
 
     release_year = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1888)]
@@ -62,7 +65,14 @@ class Movie(models.Model):
         return self.title
 
     @property
+    def trailer_video_id(self):
+        return youtube_video_id(self.trailer_url)
+
+    @property
     def average_rating(self):
+        if hasattr(self, "review_average"):
+            return round(self.review_average or 0, 1)
+
         average = self.reviews.aggregate(
             average=Avg("score")
         )["average"]

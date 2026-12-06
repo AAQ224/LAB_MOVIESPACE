@@ -10,6 +10,7 @@ class MovieForm(forms.ModelForm):
         fields = [
             "title",
             "description",
+            "trailer_url",
             "release_year",
             "category",
             "age_rating",
@@ -18,6 +19,11 @@ class MovieForm(forms.ModelForm):
         ]
 
         widgets = {
+            "trailer_url": forms.URLInput(attrs={
+                "placeholder": "https://www.youtube.com/watch?v=...",
+                "class": "form-control",
+            }),
+
             "title": forms.TextInput(attrs={
                 "placeholder": "Enter movie title",
                 "class": "form-control",
@@ -55,6 +61,7 @@ class MovieForm(forms.ModelForm):
 
 
 class ReviewForm(forms.ModelForm):
+    score = forms.TypedChoiceField(choices=Review.Score.choices, coerce=int, widget=forms.RadioSelect)
 
     class Meta:
         model = Review
@@ -71,9 +78,6 @@ class ReviewForm(forms.ModelForm):
                 "class": "form-control",
             }),
 
-            "score": forms.RadioSelect(attrs={
-                "class": "rating-options",
-            }),
         }
 
 
