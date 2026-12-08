@@ -1,15 +1,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import Avg
 from django.views.decorators.http import require_POST
+
 from .models import Movie, MovieImage
 from .forms import MovieForm, ReviewForm, MovieImageForm
 
-# Create your views here.
 
 def movie_list(request):
 
-    movies = Movie.objects.annotate(review_average=Avg("reviews__score")).order_by("-release_year", "-pk")
+    movies = Movie.objects.annotate(
+        review_average=Avg("reviews__score")
+    ).order_by("-release_year", "-pk")
 
     search = request.GET.get("search", "").strip()
     category = request.GET.get("category", "")
@@ -24,8 +27,14 @@ def movie_list(request):
     if age_rating:
         movies = movies.filter(age_rating=age_rating)
 
+    # Pagination
+    paginator = Paginator(movies, 6)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
     context = {
-        "movies": movies,
+        "movies": page_obj,
+        "page_obj": page_obj,
         "search": search,
         "selected_category": category,
         "selected_age_rating": age_rating,
@@ -39,7 +48,9 @@ def movie_list(request):
 def movie_detail(request, pk):
 
     movie = get_object_or_404(
-        Movie.objects.annotate(review_average=Avg("reviews__score")).prefetch_related(
+        Movie.objects.annotate(
+            review_average=Avg("reviews__score")
+        ).prefetch_related(
             "cast",
             "gallery",
             "reviews"

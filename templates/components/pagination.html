@@ -1,0 +1,109 @@
+{% if page_obj.paginator.num_pages > 1 %}
+
+<nav id="pagination"
+     class="pagination-wrapper"
+     aria-label="Pagination">
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="{% querystring request.GET page=1 %}"
+               class="pagination-link"
+               aria-label="First page">
+
+                <i class="bi bi-chevron-double-left"></i>
+
+            </a>
+
+            <a href="{% querystring request.GET page=page_obj.previous_page_number %}"
+               class="pagination-link"
+               aria-label="Previous page">
+
+                <i class="bi bi-chevron-left"></i>
+
+            </a>
+
+        {% else %}
+
+            <span class="pagination-link disabled">
+                <i class="bi bi-chevron-double-left"></i>
+            </span>
+
+            <span class="pagination-link disabled">
+                <i class="bi bi-chevron-left"></i>
+            </span>
+
+        {% endif %}
+
+
+        {% for number in page_obj.paginator.page_range %}
+
+            {% if number == page_obj.number %}
+
+                <span class="pagination-link active"
+                      aria-current="page">
+
+                    {{ number }}
+
+                </span>
+
+            {% else %}
+
+                <a href="{% querystring request.GET page=number %}"
+                   class="pagination-link">
+
+                    {{ number }}
+
+                </a>
+
+            {% endif %}
+
+        {% endfor %}
+
+
+        {% if page_obj.has_next %}
+
+            <a href="{% querystring request.GET page=page_obj.next_page_number %}"
+               class="pagination-link"
+               aria-label="Next page">
+
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+            <a href="{% querystring request.GET page=page_obj.paginator.num_pages %}"
+               class="pagination-link"
+               aria-label="Last page">
+
+                <i class="bi bi-chevron-double-right"></i>
+
+            </a>
+
+        {% else %}
+
+            <span class="pagination-link disabled">
+                <i class="bi bi-chevron-right"></i>
+            </span>
+
+            <span class="pagination-link disabled">
+                <i class="bi bi-chevron-double-right"></i>
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <p class="pagination-info" aria-live="polite">
+
+        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+        of {{ page_obj.paginator.count }} results
+
+    </p>
+
+</nav>
+
+{% endif %}
+{% load static %}
+
+<script src="{% static 'js/pagination.js' %}" defer></script>

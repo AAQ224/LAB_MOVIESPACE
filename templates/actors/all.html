@@ -4,9 +4,13 @@
 {% block title %}All Actors | MovieSpace{% endblock %}
 
 {% block extra_css %}
+
 <link rel="stylesheet" href="{% static 'css/cards.css' %}">
 <link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+<link rel="stylesheet" href="{% static 'css/pagination.css' %}">
+
 {% endblock %}
+
 
 {% block content %}
 
@@ -29,6 +33,7 @@
         </a>
 
     </div>
+
 
     <!-- Search -->
 
@@ -63,16 +68,20 @@
 
     </form>
 
+
     <!-- Results Count -->
 
     <div class="catalog-results">
 
         <p>
-            <strong>{{ actors|length }}</strong>
-            actor{{ actors|length|pluralize }}
+
+            <strong>{{ page_obj.paginator.count }}</strong>
+            actor{{ page_obj.paginator.count|pluralize }}
+
         </p>
 
     </div>
+
 
     <!-- Actor Cards -->
 
@@ -87,6 +96,12 @@
             {% endfor %}
 
         </div>
+
+
+        <!-- Pagination -->
+
+        {% include "components/pagination.html" %}
+
 
     {% else %}
 
