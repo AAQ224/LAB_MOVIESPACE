@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Avg
+from django.db.models import Avg, Q
 from django.views.decorators.http import require_POST
 
 from .models import Movie, MovieImage
@@ -15,28 +15,52 @@ def movie_list(request):
     ).order_by("-release_year", "-pk")
 
     search = request.GET.get("search", "").strip()
-    category = request.GET.get("category", "")
+
+    selected_categories = request.GET.getlist("category")
+
     age_rating = request.GET.get("age_rating", "")
 
+    # Validate selected categories
+    valid_categories = [
+        value for value, label in Movie.Category.choices
+    ]
+
+    selected_categories = [
+        category for category in selected_categories
+        if category in valid_categories
+    ]
+
+    # Search
     if search:
         movies = movies.filter(title__icontains=search)
 
-    if category:
-        movies = movies.filter(category=category)
+    # Multiple Category Filtering using Q Objects
+    if selected_categories:
 
+        category_filter = Q()
+
+        for category in selected_categories:
+
+            category_filter |= Q(category=category)
+
+        movies = movies.filter(category_filter)
+
+    # Age Rating Filter
     if age_rating:
         movies = movies.filter(age_rating=age_rating)
 
     # Pagination
     paginator = Paginator(movies, 6)
+
     page_number = request.GET.get("page")
+
     page_obj = paginator.get_page(page_number)
 
     context = {
         "movies": page_obj,
         "page_obj": page_obj,
         "search": search,
-        "selected_category": category,
+        "selected_categories": selected_categories,
         "selected_age_rating": age_rating,
         "categories": Movie.Category.choices,
         "age_ratings": Movie.AgeRating.choices,
@@ -65,7 +89,9 @@ def movie_detail(request, pk):
         if form.is_valid():
 
             review = form.save(commit=False)
+
             review.movie = movie
+
             review.save()
 
             messages.success(
@@ -192,7 +218,9 @@ def gallery_add(request, pk):
     if form.is_valid():
 
         image = form.save(commit=False)
+
         image.movie = movie
+
         image.save()
 
         messages.success(
