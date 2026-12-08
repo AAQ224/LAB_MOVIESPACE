@@ -15,17 +15,27 @@
     <title>
         {% block title %}MovieSpace{% endblock %}
     </title>
-    <link rel="icon" type="image/svg+xml"
-      href="{% static 'images/favicon.svg' %}">
 
-    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{% static 'images/favicon.svg' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
 
     <link rel="stylesheet"
           href="{% static 'css/base.css' %}">
 
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/cinema.css' %}">
-    <link rel="stylesheet" href="{% static 'css/streaming.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/cinema.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/streaming.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/messages.css' %}">
 
 </head>
 
@@ -35,43 +45,25 @@
 
     <main class="main-content">
 
-        {% if messages %}
-
-            <div class="container messages-container">
-
-                {% for message in messages %}
-
-                    <div class="alert {{ message.tags }}" role="status">
-
-                        <i class="bi bi-info-circle"></i>
-
-                        <span>{{ message }}</span>
-
-                        <button type="button"
-                                class="alert-close"
-                                aria-label="Close message">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-
-                    </div>
-
-                {% endfor %}
-
-            </div>
-
-        {% endif %}
+        {% include "components/messages.html" %}
 
         {% block content %}{% endblock %}
 
     </main>
 
     {% include "components/footer.html" %}
+
     {% include "components/trailer_dialog.html" %}
 
     <script src="{% static 'js/main.js' %}" defer></script>
+
     <script src="{% static 'js/cinema.js' %}" defer></script>
+
     <script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+
     <script src="{% static 'js/editorial-motion.js' %}" defer></script>
+
+    <script src="{% static 'js/messages.js' %}" defer></script>
 
     {% block extra_js %}{% endblock %}
 

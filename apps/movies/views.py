@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db.models import Avg, Q
+from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 
 from .models import Movie, MovieImage
@@ -18,29 +18,23 @@ def movie_list(request):
 
     selected_categories = request.GET.getlist("category")
 
-    age_rating = request.GET.get("age_rating", "")
-
-    # Validate selected categories
-    valid_categories = [
-        value for value, label in Movie.Category.choices
-    ]
-
     selected_categories = [
-        category for category in selected_categories
-        if category in valid_categories
+        c for c in selected_categories
+        if c in Movie.Category.values
     ]
+
+    age_rating = request.GET.get("age_rating", "")
 
     # Search
     if search:
         movies = movies.filter(title__icontains=search)
 
-    # Multiple Category Filtering using Q Objects
+    # Multiple Category Filtering
     if selected_categories:
 
         category_filter = Q()
 
         for category in selected_categories:
-
             category_filter |= Q(category=category)
 
         movies = movies.filter(category_filter)
@@ -72,9 +66,7 @@ def movie_list(request):
 def movie_detail(request, pk):
 
     movie = get_object_or_404(
-        Movie.objects.annotate(
-            review_average=Avg("reviews__score")
-        ).prefetch_related(
+        Movie.objects.prefetch_related(
             "cast",
             "gallery",
             "reviews"
@@ -89,20 +81,29 @@ def movie_detail(request, pk):
         if form.is_valid():
 
             review = form.save(commit=False)
-
             review.movie = movie
-
             review.save()
 
             messages.success(
-                request, "Review submitted successfully."
+                request,
+                "Review submitted successfully."
             )
 
             return redirect("movie_detail", pk=movie.pk)
 
+        messages.error(
+            request,
+            "Please correct your review."
+        )
+
     else:
 
         form = ReviewForm()
+
+    # Aggregate
+    movie.review_average = movie.reviews.aggregate(
+        average=Avg("score")
+    )["average"]
 
     context = {
         "movie": movie,
@@ -126,10 +127,16 @@ def movie_create(request):
             movie = form.save()
 
             messages.success(
-                request, "Movie added successfully."
+                request,
+                "Movie added successfully."
             )
 
             return redirect("movie_detail", pk=movie.pk)
+
+        messages.error(
+            request,
+            "Please correct the movie form."
+        )
 
     else:
 
@@ -163,10 +170,16 @@ def movie_update(request, pk):
             form.save()
 
             messages.success(
-                request, "Movie updated successfully."
+                request,
+                "Movie updated successfully."
             )
 
             return redirect("movie_detail", pk=movie.pk)
+
+        messages.error(
+            request,
+            "Please correct the movie form."
+        )
 
     else:
 
@@ -193,7 +206,8 @@ def movie_delete(request, pk):
         movie.delete()
 
         messages.success(
-            request, "Movie deleted successfully."
+            request,
+            "Movie deleted successfully."
         )
 
         return redirect("movie_list")
@@ -218,16 +232,20 @@ def gallery_add(request, pk):
     if form.is_valid():
 
         image = form.save(commit=False)
-
         image.movie = movie
-
         image.save()
 
         messages.success(
-            request, "Gallery image added successfully."
+            request,
+            "Gallery image added successfully."
         )
 
         return redirect("movie_update", pk=movie.pk)
+
+    messages.error(
+        request,
+        "Please select a valid gallery image."
+    )
 
     context = {
         "movie": movie,
@@ -255,7 +273,8 @@ def gallery_delete(request, pk, image_pk):
     image.delete()
 
     messages.success(
-        request, "Gallery image removed successfully."
+        request,
+        "Gallery image removed successfully."
     )
 
     return redirect("movie_update", pk=movie.pk)

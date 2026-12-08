@@ -7,17 +7,15 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    width: 100%;
     margin-top: 48px;
     padding-top: 28px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid #ffffff15;
 }
 
 .pagination {
     display: flex;
-    align-items: center;
-    justify-content: center;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
 }
 
@@ -27,71 +25,117 @@
     justify-content: center;
     width: 42px;
     height: 42px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text, #f5f5f7);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid #ffffff20;
     border-radius: 8px;
+    background: #17191e;
+    color: #f5f5f7;
+    font-size: 14px;
     text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    transition:
-        background 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+    transition: background 0.2s ease;
 }
 
 a.pagination-link:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-2px);
+    background: #30323a;
 }
 
 .pagination-link.active {
-    background: var(--primary, #e50914);
-    border-color: var(--primary, #e50914);
-    color: #ffffff;
+    background: var(--primary, #ed526e);
+    color: #fff;
 }
 
 .pagination-link.disabled {
     opacity: 0.25;
-    cursor: default;
     pointer-events: none;
+    cursor: default;
 }
 
 .pagination-link:focus-visible {
-    outline: 2px solid var(--primary, #e50914);
+    outline: 2px solid var(--primary, #ed526e);
     outline-offset: 3px;
 }
 
 .pagination-info {
-    margin: 0;
     color: var(--muted, #92959d);
-    text-align: center;
     font-size: 13px;
-    font-weight: 400;
-}
-
-
-/* ==============================
-   Loading State
-================================= */
-
-.movies-grid,
-.actors-grid,
-.pagination-wrapper {
-    transition: opacity 0.2s ease;
+    text-align: center;
 }
 
 .pagination-loading {
-    opacity: 0.45;
+    opacity: 0.55;
     pointer-events: none;
-    cursor: wait;
 }
 
 
 /* ==============================
-   Mobile
+   Multiple Category Filtering
+================================= */
+
+.category-picker {
+    position: relative;
+    min-width: 180px;
+}
+
+.category-picker summary {
+    cursor: pointer;
+    padding: 12px;
+    border: 1px solid #ffffff20;
+    border-radius: 8px;
+    background: #101216;
+    color: #f5f5f7;
+}
+
+.category-picker summary:hover {
+    border-color: var(--primary, #ed526e);
+}
+
+.category-options {
+    position: absolute;
+    z-index: 110;
+    top: 100%;
+    left: 0;
+    min-width: 100%;
+    width: 240px;
+    max-width: 80vw;
+    max-height: 280px;
+    overflow: auto;
+    padding: 10px;
+    background: #17191e;
+    border: 1px solid #34363e;
+    border-radius: 8px;
+    box-shadow: 0 12px 30px #0008;
+}
+
+.category-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px;
+    color: #f5f5f7;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.category-options label:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.category-options input[type="checkbox"] {
+    appearance: auto;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary, #ed526e);
+}
+
+.film-filters:has(.category-picker[open]) {
+    position: relative;
+    z-index: 20;
+    overflow: visible;
+}
+
+
+/* ==============================
+   Responsive
 ================================= */
 
 @media (max-width: 600px) {
@@ -101,27 +145,19 @@ a.pagination-link:hover {
         padding-top: 20px;
     }
 
-    .pagination {
-        gap: 6px;
-    }
-
     .pagination-link {
-        width: 38px;
-        height: 38px;
-        font-size: 12px;
+        width: 36px;
+        height: 36px;
     }
 
-    .pagination-info {
-        font-size: 12px;
+    .category-picker {
+        min-width: 0;
     }
 
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-    .movies-grid,
-    .actors-grid,
-    .pagination-wrapper,
     .pagination-link {
         transition: none;
     }

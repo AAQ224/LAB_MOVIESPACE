@@ -1,87 +1,106 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-    let isLoading = false;
+    let loading = false;
 
-    const gridSelector = ".movies-grid, .actors-grid";
+    const selector = ".movies-grid, .actors-grid";
 
-    async function loadPage(url, updateHistory = true) {
+    async function loadPage(url, push = true) {
 
-        if (isLoading) return;
-
-        const currentGrid = document.querySelector(gridSelector);
-        const currentPagination = document.querySelector(
-            ".pagination-wrapper"
-        );
-
-        if (!currentGrid || !currentPagination) {
-            window.location.href = url;
+        if (loading) {
             return;
         }
 
-        isLoading = true;
+        const grid = document.querySelector(selector);
 
-        // Save the current scroll position
+        const nav = document.querySelector(
+            ".pagination-wrapper"
+        );
+
+        if (!grid || !nav) {
+
+            window.location.href = url;
+
+            return;
+
+        }
+
+        loading = true;
+
+        // Save current scroll position
+
         const scrollPosition = window.scrollY;
 
-        // Prevent layout shifts when the next page is shorter
-        const currentHeight = currentGrid.getBoundingClientRect().height;
+        // Preserve grid height
 
-        currentGrid.classList.add("pagination-loading");
-        currentPagination.classList.add("pagination-loading");
+        const height = grid.getBoundingClientRect().height;
 
-        currentGrid.setAttribute("aria-busy", "true");
+        grid.classList.add("pagination-loading");
+
+        grid.setAttribute("aria-busy", "true");
 
         try {
 
-            // Request the next page from Django
+            // Fetch the requested page
+
             const response = await fetch(url);
 
             if (!response.ok) {
-                throw new Error("Failed to load page");
+
+                throw new Error("Request failed");
+
             }
 
             const html = await response.text();
 
-            // Convert the response into an HTML document
             const parser = new DOMParser();
 
-            const newDocument = parser.parseFromString(
+            const doc = parser.parseFromString(
                 html,
                 "text/html"
             );
 
-            // Extract the new results
-            const newGrid = newDocument.querySelector(gridSelector);
+            // Extract updated cards
 
-            const newPagination = newDocument.querySelector(
+            const nextGrid = doc.querySelector(selector);
+
+            const nextNav = doc.querySelector(
                 ".pagination-wrapper"
             );
 
-            if (!newGrid || !newPagination) {
+            if (!nextGrid || !nextNav) {
+
                 window.location.href = url;
+
                 return;
+
             }
 
-            // Replace only the cards
-            currentGrid.style.minHeight = `${currentHeight}px`;
+            // Prevent layout shifts
 
-            currentGrid.innerHTML = newGrid.innerHTML;
+            grid.style.minHeight = `${height}px`;
 
-            // Replace the pagination controls
-            currentPagination.innerHTML = newPagination.innerHTML;
+            // Update cards
 
-            // Update the browser URL
-            if (updateHistory) {
+            grid.innerHTML = nextGrid.innerHTML;
+
+            // Update pagination controls
+
+            nav.innerHTML = nextNav.innerHTML;
+
+            // Update browser URL
+
+            if (push) {
 
                 window.history.pushState(
-                    { pagination: true },
+                    {},
                     "",
                     url
                 );
 
             }
 
-            // Restore the original scroll position
+            // Restore scroll position
+
             window.scrollTo({
                 top: scrollPosition,
                 behavior: "instant"
@@ -91,20 +110,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.error("Pagination error:", error);
 
-            // Fallback to normal navigation
             window.location.href = url;
 
         } finally {
 
-            currentGrid.classList.remove("pagination-loading");
+            grid.classList.remove("pagination-loading");
 
-            currentPagination.classList.remove(
-                "pagination-loading"
-            );
+            grid.removeAttribute("aria-busy");
 
-            currentGrid.removeAttribute("aria-busy");
-
-            isLoading = false;
+            loading = false;
 
         }
 
@@ -112,22 +126,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // Handle pagination clicks
+
     document.addEventListener("click", event => {
 
         const link = event.target.closest(
             "a.pagination-link"
         );
 
-        if (!link) return;
+        if (!link) {
+            return;
+        }
 
-        // Allow opening links in a new tab
         if (
+            event.button !== 0 ||
             event.ctrlKey ||
             event.metaKey ||
             event.shiftKey ||
             event.altKey
         ) {
+
             return;
+
         }
 
         event.preventDefault();
@@ -137,10 +156,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // Support browser Back and Forward buttons
+    // Browser Back and Forward
+
     window.addEventListener("popstate", () => {
 
-        loadPage(window.location.href, false);
+        if (loading) {
+
+            window.location.reload();
+
+        } else {
+
+            loadPage(window.location.href, false);
+
+        }
 
     });
 

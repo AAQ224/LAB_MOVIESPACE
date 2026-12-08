@@ -1,0 +1,152 @@
+/* ==============================
+   Toast Notifications
+================================= */
+
+.toast-stack {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    z-index: 2000;
+    width: min(380px, calc(100vw - 40px));
+    display: grid;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.site-toast {
+    --toast-color: #60a5fa;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #17191e;
+    color: #f5f5f7;
+    border: 1px solid #34363e;
+    border-left: 4px solid var(--toast-color);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px #0006;
+    pointer-events: auto;
+
+    animation: toast-enter 0.3s ease;
+}
+
+
+/* ==============================
+   Message Types
+================================= */
+
+.site-toast.success {
+    --toast-color: #4ade80;
+}
+
+.site-toast.error {
+    --toast-color: #f87171;
+}
+
+.site-toast.warning {
+    --toast-color: #fbbf24;
+}
+
+.site-toast.info {
+    --toast-color: #60a5fa;
+}
+
+
+/* ==============================
+   Message Content
+================================= */
+
+.site-toast > i {
+    color: var(--toast-color);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.site-toast > span {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ==============================
+   Close Button
+================================= */
+
+.toast-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #ddd;
+    border: 0;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 5px;
+    transition: background 0.2s ease;
+}
+
+.toast-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.toast-close:focus-visible {
+    outline: 2px solid currentColor;
+}
+
+
+/* ==============================
+   Animation
+================================= */
+
+@keyframes toast-enter {
+
+    from {
+        opacity: 0;
+        transform: translateX(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+}
+
+
+/* ==============================
+   Mobile
+================================= */
+
+@media (max-width: 600px) {
+
+    .toast-stack {
+        top: 80px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+
+    .site-toast {
+        padding: 13px;
+    }
+
+    .site-toast > span {
+        font-size: 13px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .site-toast {
+        animation: none;
+    }
+
+    .toast-close {
+        transition: none;
+    }
+
+}

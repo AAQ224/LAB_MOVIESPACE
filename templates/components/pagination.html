@@ -1,38 +1,28 @@
 {% if page_obj.paginator.num_pages > 1 %}
 
-<nav id="pagination"
-     class="pagination-wrapper"
+<nav class="pagination-wrapper"
      aria-label="Pagination">
 
     <div class="pagination">
 
         {% if page_obj.has_previous %}
 
-            <a href="{% querystring request.GET page=1 %}"
-               class="pagination-link"
+            <a class="pagination-link"
+               href="{% querystring request.GET page=1 %}"
                aria-label="First page">
-
-                <i class="bi bi-chevron-double-left"></i>
-
+                «
             </a>
 
-            <a href="{% querystring request.GET page=page_obj.previous_page_number %}"
-               class="pagination-link"
+            <a class="pagination-link"
+               href="{% querystring request.GET page=page_obj.previous_page_number %}"
                aria-label="Previous page">
-
-                <i class="bi bi-chevron-left"></i>
-
+                ‹
             </a>
 
         {% else %}
 
-            <span class="pagination-link disabled">
-                <i class="bi bi-chevron-double-left"></i>
-            </span>
-
-            <span class="pagination-link disabled">
-                <i class="bi bi-chevron-left"></i>
-            </span>
+            <span class="pagination-link disabled">«</span>
+            <span class="pagination-link disabled">‹</span>
 
         {% endif %}
 
@@ -50,8 +40,8 @@
 
             {% else %}
 
-                <a href="{% querystring request.GET page=number %}"
-                   class="pagination-link">
+                <a class="pagination-link"
+                   href="{% querystring request.GET page=number %}">
 
                     {{ number }}
 
@@ -64,31 +54,22 @@
 
         {% if page_obj.has_next %}
 
-            <a href="{% querystring request.GET page=page_obj.next_page_number %}"
-               class="pagination-link"
+            <a class="pagination-link"
+               href="{% querystring request.GET page=page_obj.next_page_number %}"
                aria-label="Next page">
-
-                <i class="bi bi-chevron-right"></i>
-
+                ›
             </a>
 
-            <a href="{% querystring request.GET page=page_obj.paginator.num_pages %}"
-               class="pagination-link"
+            <a class="pagination-link"
+               href="{% querystring request.GET page=page_obj.paginator.num_pages %}"
                aria-label="Last page">
-
-                <i class="bi bi-chevron-double-right"></i>
-
+                »
             </a>
 
         {% else %}
 
-            <span class="pagination-link disabled">
-                <i class="bi bi-chevron-right"></i>
-            </span>
-
-            <span class="pagination-link disabled">
-                <i class="bi bi-chevron-double-right"></i>
-            </span>
+            <span class="pagination-link disabled">›</span>
+            <span class="pagination-link disabled">»</span>
 
         {% endif %}
 
@@ -104,6 +85,3 @@
 </nav>
 
 {% endif %}
-{% load static %}
-
-<script src="{% static 'js/pagination.js' %}" defer></script>

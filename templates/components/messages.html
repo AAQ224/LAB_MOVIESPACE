@@ -1,0 +1,44 @@
+{% if messages %}
+
+<div class="toast-stack" aria-label="Notifications">
+
+    {% for message in messages %}
+
+        <div class="site-toast {{ message.tags }}"
+             role="{% if message.level >= 30 %}alert{% else %}status{% endif %}">
+
+            {% if message.level == 25 %}
+
+                <i class="bi bi-check-circle-fill"></i>
+
+            {% elif message.level >= 40 %}
+
+                <i class="bi bi-exclamation-circle-fill"></i>
+
+            {% elif message.level == 30 %}
+
+                <i class="bi bi-exclamation-triangle-fill"></i>
+
+            {% else %}
+
+                <i class="bi bi-info-circle-fill"></i>
+
+            {% endif %}
+
+            <span>{{ message }}</span>
+
+            <button type="button"
+                    class="toast-close"
+                    aria-label="Close notification">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}

@@ -28,6 +28,7 @@
            class="btn btn-primary">
 
             <i class="bi bi-person-plus"></i>
+
             Add Actor
 
         </a>
@@ -51,9 +52,11 @@
 
         </div>
 
-        <button type="submit" class="btn btn-primary">
+        <button type="submit"
+                class="btn btn-primary">
 
             <i class="bi bi-search"></i>
+
             Search
 
         </button>
@@ -62,6 +65,7 @@
            class="btn btn-outline">
 
             <i class="bi bi-arrow-counterclockwise"></i>
+
             Reset
 
         </a>
@@ -76,6 +80,7 @@
         <p>
 
             <strong>{{ page_obj.paginator.count }}</strong>
+
             actor{{ page_obj.paginator.count|pluralize }}
 
         </p>
@@ -97,11 +102,7 @@
 
         </div>
 
-
-        <!-- Pagination -->
-
         {% include "components/pagination.html" %}
-
 
     {% else %}
 
@@ -126,7 +127,9 @@
 
                 <h3>No actors yet</h3>
 
-                <p>Start building your collection of talented actors.</p>
+                <p>
+                    Start building your collection of talented actors.
+                </p>
 
                 <a href="{% url 'actor_create' %}"
                    class="btn btn-primary">
@@ -142,5 +145,12 @@
     {% endif %}
 
 </section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'js/pagination.js' %}" defer></script>
 
 {% endblock %}
