@@ -6,17 +6,37 @@ from django.db.models import Avg, Count, Exists, OuterRef
 from apps.movies.models import Movie, MovieImage, Review
 from apps.actors.models import Actor
 
-# Create your views here.
 
 def home(request):
 
-    movies = Movie.objects.annotate(review_average=Avg("reviews__score"))
-    recent_movies = movies.order_by("-release_year", "-pk")
-    featured_movies = list(movies.filter(
-        Exists(MovieImage.objects.filter(movie_id=OuterRef("pk")))
-    ).order_by("-review_average", "-release_year", "-pk").prefetch_related("gallery")[:5])
+    movies = Movie.objects.annotate(
+        review_average=Avg("reviews__score")
+    )
+
+    recent_movies = movies.order_by(
+        "-release_year",
+        "-pk"
+    )
+
+    featured_movies = list(
+        movies.filter(
+            Exists(
+                MovieImage.objects.filter(
+                    movie_id=OuterRef("pk")
+                )
+            )
+        ).order_by(
+            "-review_average",
+            "-release_year",
+            "-pk"
+        ).prefetch_related("gallery")[:5]
+    )
+
     if not featured_movies:
-        featured_movies = recent_movies.prefetch_related("gallery")[:5]
+
+        featured_movies = recent_movies.prefetch_related(
+            "gallery"
+        )[:5]
 
     top_actors = Actor.objects.annotate(
         movie_count=Count("movies")
@@ -28,16 +48,21 @@ def home(request):
     )[:12]
 
     latest_reviews = Review.objects.select_related(
-        "movie"
+        "movie",
+        "user"
     ).order_by(
         "-created_at",
         "-id"
     )[:6]
 
     top_rated_movies = list(
-        movies.filter(review_average__isnull=False)
-        .order_by("-review_average", "-release_year", "-pk")
-        [:12]
+        movies.filter(
+            review_average__isnull=False
+        ).order_by(
+            "-review_average",
+            "-release_year",
+            "-pk"
+        )[:12]
     )
 
     context = {
@@ -52,6 +77,17 @@ def home(request):
 
 
 def credits(request):
-    manifest = Path(__file__).with_name("portrait_credits.json")
-    portraits = json.loads(manifest.read_text(encoding="utf-8"))
-    return render(request, "core/credits.html", {"portraits": portraits})
+
+    manifest = Path(__file__).with_name(
+        "portrait_credits.json"
+    )
+
+    portraits = json.loads(
+        manifest.read_text(encoding="utf-8")
+    )
+
+    return render(
+        request,
+        "core/credits.html",
+        {"portraits": portraits}
+    )

@@ -1,10 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.db.models import Avg, Q
+from django.contrib.auth.views import redirect_to_login
+from django.db.models import Avg, Q, Prefetch
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 
-from .models import Movie, MovieImage
+from apps.accounts.decorators import admin_required
+
+from .models import Movie, MovieImage, Review
 from .forms import MovieForm, ReviewForm, MovieImageForm
 
 
@@ -19,8 +22,8 @@ def movie_list(request):
     selected_categories = request.GET.getlist("category")
 
     selected_categories = [
-        c for c in selected_categories
-        if c in Movie.Category.values
+        category for category in selected_categories
+        if category in Movie.Category.values
     ]
 
     age_rating = request.GET.get("age_rating", "")
@@ -29,7 +32,7 @@ def movie_list(request):
     if search:
         movies = movies.filter(title__icontains=search)
 
-    # Multiple Category Filtering
+    # Multiple Categories
     if selected_categories:
 
         category_filter = Q()
@@ -39,7 +42,7 @@ def movie_list(request):
 
         movies = movies.filter(category_filter)
 
-    # Age Rating Filter
+    # Age Rating
     if age_rating:
         movies = movies.filter(age_rating=age_rating)
 
@@ -69,19 +72,38 @@ def movie_detail(request, pk):
         Movie.objects.prefetch_related(
             "cast",
             "gallery",
-            "reviews"
+            Prefetch(
+                "reviews",
+                queryset=Review.objects.select_related("user")
+            )
         ),
         pk=pk
     )
 
     if request.method == "POST":
 
+        # Only authenticated users can submit reviews
+        if not request.user.is_authenticated:
+
+            messages.warning(
+                request,
+                "Please sign in to submit a review."
+            )
+
+            return redirect_to_login(
+                request.get_full_path()
+            )
+
         form = ReviewForm(request.POST)
 
         if form.is_valid():
 
             review = form.save(commit=False)
+
             review.movie = movie
+
+            review.user = request.user
+
             review.save()
 
             messages.success(
@@ -116,6 +138,7 @@ def movie_detail(request, pk):
     return render(request, "movies/detail.html", context)
 
 
+@admin_required
 def movie_create(request):
 
     if request.method == "POST":
@@ -151,6 +174,7 @@ def movie_create(request):
     return render(request, "movies/form.html", context)
 
 
+@admin_required
 def movie_update(request, pk):
 
     movie = get_object_or_404(Movie, pk=pk)
@@ -197,6 +221,7 @@ def movie_update(request, pk):
     return render(request, "movies/form.html", context)
 
 
+@admin_required
 def movie_delete(request, pk):
 
     movie = get_object_or_404(Movie, pk=pk)
@@ -219,6 +244,7 @@ def movie_delete(request, pk):
     return render(request, "movies/delete.html", context)
 
 
+@admin_required
 @require_POST
 def gallery_add(request, pk):
 
@@ -232,7 +258,9 @@ def gallery_add(request, pk):
     if form.is_valid():
 
         image = form.save(commit=False)
+
         image.movie = movie
+
         image.save()
 
         messages.success(
@@ -259,6 +287,7 @@ def gallery_add(request, pk):
     return render(request, "movies/form.html", context)
 
 
+@admin_required
 @require_POST
 def gallery_delete(request, pk, image_pk):
 

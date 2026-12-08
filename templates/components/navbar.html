@@ -1,3 +1,7 @@
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+
 <header class="site-header">
 
     <nav class="navbar container">
@@ -6,9 +10,14 @@
 
             {% include "components/icon.html" with name="film" only %}
 
-            <span>Movie<span class="brand-accent">Space</span></span>
+            <span>
+                Movie<span class="brand-accent">Space</span>
+            </span>
 
         </a>
+
+
+        <!-- Mobile Menu -->
 
         <button type="button"
                 class="menu-toggle"
@@ -20,6 +29,9 @@
             {% include "components/icon.html" with name="menu" only %}
 
         </button>
+
+
+        <!-- Navigation Links -->
 
         <div class="nav-links" id="nav-links">
 
@@ -34,7 +46,7 @@
                 </a>
 
                 <a href="{% url 'movie_list' %}"
-                   class="nav-link {% if current == 'movie_list' or current == 'movie_detail' or current == 'movie_update' or current == 'movie_create' or current == 'movie_delete' %}active{% endif %}">
+                   class="nav-link {% if current == 'movie_list' or current == 'movie_detail' or current == 'movie_create' or current == 'movie_update' or current == 'movie_delete' %}active{% endif %}">
 
                     <i class="bi bi-film"></i>
                     Movies
@@ -53,17 +65,159 @@
 
         </div>
 
+
+        <!-- Utilities -->
+
         <div class="nav-utilities">
-            <a class="nav-search" href="{% url 'movie_list' %}#film-search" aria-label="Search movies">
+
+            <a class="nav-search"
+               href="{% url 'movie_list' %}#film-search"
+               aria-label="Search movies">
+
                 {% include "components/icon.html" with name="search" only %}
+
             </a>
-            <details class="add-content">
-                <summary class="btn btn-outline">Add Content</summary>
-                <div class="add-content-links">
-                    <a href="{% url 'movie_create' %}">Add Movie</a>
-                    <a href="{% url 'actor_create' %}">Add Actor</a>
-                </div>
-            </details>
+
+
+            <!-- Admin Only -->
+
+            {% if user.is_superuser %}
+
+                <details class="add-content">
+
+                    <summary class="btn btn-outline">
+
+                        <i class="bi bi-plus-lg"></i>
+                        Add Content
+
+                    </summary>
+
+                    <div class="add-content-links">
+
+                        <a href="{% url 'movie_create' %}">
+
+                            <i class="bi bi-film"></i>
+                            Add Movie
+
+                        </a>
+
+                        <a href="{% url 'actor_create' %}">
+
+                            <i class="bi bi-person-plus"></i>
+                            Add Actor
+
+                        </a>
+
+                    </div>
+
+                </details>
+
+            {% endif %}
+
+
+            <!-- Authentication -->
+
+            <div class="nav-auth">
+
+                {% if user.is_authenticated %}
+
+                    <details class="account-menu">
+
+                        <summary>
+
+                            <i class="bi bi-person-circle"></i>
+
+                            {{ user.username|truncatechars:18 }}
+
+                            <i class="bi bi-chevron-down"></i>
+
+                        </summary>
+
+                        <div class="account-dropdown">
+
+                            <div class="account-info">
+
+                                <strong>
+
+                                    {% if user.get_full_name %}
+                                        {{ user.get_full_name }}
+                                    {% else %}
+                                        {{ user.username }}
+                                    {% endif %}
+
+                                </strong>
+
+                                <small>{{ user.email }}</small>
+
+                                {% if user.is_superuser %}
+
+                                    <span class="account-role">
+                                        ADMIN
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="account-role">
+                                        MEMBER
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            {% if user.is_superuser %}
+
+                                <a href="{% url 'admin:index' %}"
+                                   class="account-dropdown-link">
+
+                                    <i class="bi bi-shield-check"></i>
+                                    Admin Dashboard
+
+                                </a>
+
+                            {% endif %}
+
+
+                            <form method="post"
+                                  action="{% url 'logout' %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="account-dropdown-link account-logout">
+
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    Logout
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </details>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}"
+                       class="btn btn-outline">
+
+                        Sign In
+
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="btn btn-primary">
+
+                        Sign Up
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
         </div>
 
     </nav>

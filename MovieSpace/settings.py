@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.core.apps.CoreConfig",
     "apps.movies.apps.MoviesConfig",
     "apps.actors.apps.ActorsConfig",
+    "apps.accounts.apps.AccountsConfig",
 ]
 
 MIDDLEWARE = [
@@ -140,3 +141,8 @@ STATICFILES_DIRS = [
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Authentication
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"

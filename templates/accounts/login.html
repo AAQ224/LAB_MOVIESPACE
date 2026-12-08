@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-logo">
+            <i class="bi bi-film"></i>
+            <span>Movie<span>Space</span></span>
+        </div>
+
+        <p class="auth-eyebrow">WELCOME BACK</p>
+
+        <h1>Sign In</h1>
+
+        <p class="auth-description">
+            Discover movies, share your opinions and join
+            the MovieSpace community.
+        </p>
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="next"
+                   value="{{ next }}">
+
+            {% if form.non_field_errors %}
+
+                <div class="auth-errors">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="auth-field">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit"
+                    class="btn btn-primary auth-submit">
+
+                <i class="bi bi-box-arrow-in-right"></i>
+                Sign In
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            New to MovieSpace?
+
+            <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">
+                Create an account
+            </a>
+
+        </div>
+
+        <a href="{% url 'home' %}" class="auth-back">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Home
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

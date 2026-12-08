@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-card auth-card-wide">
+
+        <div class="auth-logo">
+            <i class="bi bi-film"></i>
+            <span>Movie<span>Space</span></span>
+        </div>
+
+        <p class="auth-eyebrow">JOIN THE COMMUNITY</p>
+
+        <h1>Create Account</h1>
+
+        <p class="auth-description">
+            Join MovieSpace and start reviewing
+            your favorite movies.
+        </p>
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="next"
+                   value="{{ next }}">
+
+            {% if form.non_field_errors %}
+
+                <div class="auth-errors">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+            <div class="auth-fields-grid">
+
+                {% for field in form %}
+
+                    <div class="auth-field {% if field.name == 'password1' or field.name == 'password2' %}auth-field-full{% endif %}">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+
+                            <div class="auth-help">
+                                {{ field.help_text }}
+                            </div>
+
+                        {% endif %}
+
+                        {% for error in field.errors %}
+
+                            <p class="field-error">
+                                {{ error }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary auth-submit">
+
+                <i class="bi bi-person-plus"></i>
+                Create Account
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            Already have an account?
+
+            <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">
+                Sign In
+            </a>
+
+        </div>
+
+        <a href="{% url 'home' %}" class="auth-back">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Home
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

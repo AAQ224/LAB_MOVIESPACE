@@ -4,9 +4,11 @@
 {% block title %}{{ actor.name }} | MovieSpace{% endblock %}
 
 {% block extra_css %}
+
 <link rel="stylesheet" href="{% static 'css/cards.css' %}">
 <link rel="stylesheet" href="{% static 'css/detail.css' %}">
 <link rel="stylesheet" href="{% static 'css/actor-detail.css' %}">
+
 {% endblock %}
 
 {% block content %}
@@ -38,8 +40,6 @@
 
         <div class="actor-detail-layout">
 
-            <!-- Actor Portrait -->
-
             <div class="actor-detail-avatar">
 
                 {% if actor.avatar %}
@@ -58,8 +58,6 @@
                 {% endif %}
 
             </div>
-
-            <!-- Actor Information -->
 
             <div class="actor-information">
 
@@ -84,23 +82,27 @@
 
                     </a>
 
-                    <a href="{% url 'actor_update' actor.pk %}"
-                       class="btn btn-quiet">
+                    {% if user.is_superuser %}
 
-                        <i class="bi bi-pencil"></i>
+                        <a href="{% url 'actor_update' actor.pk %}"
+                           class="btn btn-quiet">
 
-                        Edit Actor
+                            <i class="bi bi-pencil"></i>
 
-                    </a>
+                            Edit Actor
 
-                    <a href="{% url 'actor_delete' actor.pk %}"
-                       class="btn btn-quiet">
+                        </a>
 
-                        <i class="bi bi-trash"></i>
+                        <a href="{% url 'actor_delete' actor.pk %}"
+                           class="btn btn-quiet">
 
-                        Delete
+                            <i class="bi bi-trash"></i>
 
-                    </a>
+                            Delete
+
+                        </a>
+
+                    {% endif %}
 
                 </div>
 
@@ -150,11 +152,7 @@
 
             <h3>No movies yet</h3>
 
-            <p>
-
-                This actor has not been linked to any movies.
-
-            </p>
+            <p>This actor has not been linked to any movies.</p>
 
             <a href="{% url 'movie_list' %}"
                class="btn btn-outline">

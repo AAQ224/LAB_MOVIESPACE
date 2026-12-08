@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.db.models import Count, Avg
 from django.core.paginator import Paginator
 
+from apps.accounts.decorators import admin_required
+
 from .models import Actor
 from .forms import ActorForm
 
@@ -18,7 +20,6 @@ def actor_list(request):
     if search:
         actors = actors.filter(name__icontains=search)
 
-    # Pagination
     paginator = Paginator(actors, 12)
 
     page_number = request.GET.get("page")
@@ -38,7 +39,6 @@ def actor_detail(request, pk):
 
     actor = get_object_or_404(Actor, pk=pk)
 
-    # Annotate movie ratings
     movies = actor.movies.annotate(
         review_average=Avg("reviews__score")
     ).order_by("-release_year", "-pk")
@@ -51,6 +51,7 @@ def actor_detail(request, pk):
     return render(request, "actors/detail.html", context)
 
 
+@admin_required
 def actor_create(request):
 
     if request.method == "POST":
@@ -86,6 +87,7 @@ def actor_create(request):
     return render(request, "actors/form.html", context)
 
 
+@admin_required
 def actor_update(request, pk):
 
     actor = get_object_or_404(Actor, pk=pk)
@@ -119,8 +121,8 @@ def actor_update(request, pk):
         form = ActorForm(instance=actor)
 
     context = {
-        "form": form,
         "actor": actor,
+        "form": form,
         "page_title": "Edit Actor",
         "submit_label": "Save Changes",
     }
@@ -128,6 +130,7 @@ def actor_update(request, pk):
     return render(request, "actors/form.html", context)
 
 
+@admin_required
 def actor_delete(request, pk):
 
     actor = get_object_or_404(Actor, pk=pk)

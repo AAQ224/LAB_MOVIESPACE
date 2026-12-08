@@ -1,26 +1,79 @@
 {% load review_display %}
+
 <article class="review-card">
+
     <header class="review-header">
+
         <span class="review-avatar" aria-hidden="true">
             <i class="bi bi-person-fill"></i>
         </span>
+
         <div class="review-author">
-            <strong>Guest</strong>
-            <time class="review-date" datetime="{{ review.created_at|date:'c' }}">
+
+            <strong>
+
+                {% if review.user %}
+                    {{ review.user.username }}
+                {% else %}
+                    Guest
+                {% endif %}
+
+            </strong>
+
+            <time class="review-date"
+                  datetime="{{ review.created_at|date:'c' }}">
+
                 {{ review.created_at|date:"M d, Y" }}
+
             </time>
+
         </div>
-        {% if review.text|is_demo_review %}<span class="review-demo">Demo review</span>{% endif %}
+
+        {% if review.text|is_demo_review %}
+
+            <span class="review-demo">
+                Demo review
+            </span>
+
+        {% endif %}
+
     </header>
 
-    <div class="review-stars" role="img" aria-label="{{ review.score }} out of 5 stars">
+    <div class="review-stars"
+         role="img"
+         aria-label="{{ review.score }} out of 5 stars">
+
         {% for star in "12345" %}
-            <span aria-hidden="true">{% if forloop.counter <= review.score %}&#9733;{% else %}&#9734;{% endif %}</span>
+
+            <span aria-hidden="true">
+
+                {% if forloop.counter <= review.score %}
+                    &#9733;
+                {% else %}
+                    &#9734;
+                {% endif %}
+
+            </span>
+
         {% endfor %}
+
     </div>
-    <p class="review-text">{{ review.text|review_body|linebreaksbr }}</p>
+
+    <p class="review-text">
+
+        {{ review.text|review_body|linebreaksbr }}
+
+    </p>
 
     {% if show_movie %}
-        <a href="{% url 'movie_detail' review.movie.pk %}" class="review-movie">{{ review.movie.title }}</a>
+
+        <a href="{% url 'movie_detail' review.movie.pk %}"
+           class="review-movie">
+
+            {{ review.movie.title }}
+
+        </a>
+
     {% endif %}
+
 </article>

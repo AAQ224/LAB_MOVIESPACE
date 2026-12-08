@@ -11,7 +11,6 @@
 
 {% endblock %}
 
-
 {% block content %}
 
 <section class="container page-section">
@@ -24,25 +23,26 @@
 
         </div>
 
-        <a href="{% url 'movie_create' %}"
-           class="btn btn-primary">
+        {% if user.is_superuser %}
 
-            {% include "components/icon.html" with name="plus" only %}
+            <a href="{% url 'movie_create' %}"
+               class="btn btn-primary">
 
-            Add Movie
+                {% include "components/icon.html" with name="plus" only %}
 
-        </a>
+                Add Movie
+
+            </a>
+
+        {% endif %}
 
     </div>
-
 
     <div class="film-catalog">
 
         <form method="get"
               class="catalog-filters film-filters"
               aria-label="Filter movies">
-
-            <!-- Search -->
 
             <div class="filter-field">
 
@@ -63,9 +63,6 @@
                 </div>
 
             </div>
-
-
-            <!-- Multiple Categories -->
 
             <div class="filter-field">
 
@@ -112,9 +109,6 @@
 
             </div>
 
-
-            <!-- Age Rating -->
-
             <div class="filter-field">
 
                 <label for="age-rating">
@@ -142,9 +136,6 @@
 
             </div>
 
-
-            <!-- Filter Actions -->
-
             <div class="filter-actions">
 
                 <button type="submit"
@@ -164,9 +155,6 @@
             </div>
 
         </form>
-
-
-        <!-- Movie Results -->
 
         <div class="film-results">
 
@@ -212,7 +200,6 @@
 </section>
 
 {% endblock %}
-
 
 {% block extra_js %}
 

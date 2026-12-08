@@ -10,11 +10,22 @@
 
                     {% include "components/icon.html" with name="film" only %}
 
-                    <span>Movie<span class="brand-accent">Space</span></span>
+                    <span>
+                        Movie<span class="brand-accent">Space</span>
+                    </span>
 
                 </a>
 
-                <p><a class="footer-credit" href="{% url 'credits' %}">Image and design credits</a></p>
+                <p>
+
+                    <a class="footer-credit"
+                       href="{% url 'credits' %}">
+
+                        Image and design credits
+
+                    </a>
+
+                </p>
 
             </div>
 
@@ -32,20 +43,61 @@
 
             <div class="footer-links">
 
-                <h3>Contribute</h3>
+                {% if user.is_superuser %}
 
-                <a href="{% url 'movie_create' %}">
-                    Add Movie
-                </a>
+                    <h3>Manage Content</h3>
 
-                <a href="{% url 'actor_create' %}">
-                    Add Actor
-                </a>
+                    <a href="{% url 'movie_create' %}">
+
+                        Add Movie
+
+                    </a>
+
+                    <a href="{% url 'actor_create' %}">
+
+                        Add Actor
+
+                    </a>
+
+                    <a href="{% url 'admin:index' %}">
+
+                        Admin Dashboard
+
+                    </a>
+
+                {% elif user.is_authenticated %}
+
+                    <h3>Community</h3>
+
+                    <p>Welcome, {{ user.username }}</p>
+
+                    <a href="{% url 'movie_list' %}">
+
+                        Discover Movies
+
+                    </a>
+
+                {% else %}
+
+                    <h3>Join MovieSpace</h3>
+
+                    <a href="{% url 'login' %}">
+
+                        Sign In
+
+                    </a>
+
+                    <a href="{% url 'register' %}">
+
+                        Create Account
+
+                    </a>
+
+                {% endif %}
 
             </div>
 
         </div>
-
 
     </div>
 

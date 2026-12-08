@@ -1,89 +1,250 @@
 {% extends "base.html" %}
 {% load static media_display %}
+
 {% block title %}MovieSpace | Discover Cinema{% endblock %}
+
 {% block body_class %}immersive-page discovery-page{% endblock %}
+
 {% block extra_css %}
+
 <link rel="stylesheet" href="{% static 'css/cards.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/swiper/swiper-bundle.min.css' %}">
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
+
 {% endblock %}
+
 {% block extra_js %}
+
 <script src="{% static 'vendor/swiper/swiper-bundle.min.js' %}" defer></script>
 <script src="{% static 'js/shelves.js' %}" defer></script>
+
 {% endblock %}
 
 {% block content %}
+
 <section class="hero" data-hero aria-label="Featured films">
+
     {% for movie in featured_movies %}
-        <article class="hero-slide" data-slide {% if not forloop.first %}hidden{% endif %}>
+
+        <article class="hero-slide"
+                 data-slide
+                 {% if not forloop.first %}hidden{% endif %}>
+
             {% with still=movie.gallery.all.0 %}
+
                 {% with size=still.image|image_size %}
+
                     {% if size and size.0 > size.1 %}
+
                         <div class="feature-frame" aria-hidden="true">
-                            <img src="{{ still.image.url }}" width="{{ size.0 }}" height="{{ size.1 }}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+
+                            <img src="{{ still.image.url }}"
+                                 width="{{ size.0 }}"
+                                 height="{{ size.1 }}"
+                                 alt=""
+                                 {% if forloop.first %}
+                                     fetchpriority="high"
+                                 {% else %}
+                                     loading="lazy"
+                                 {% endif %}>
+
                         </div>
+
                     {% endif %}
+
                 {% endwith %}
+
             {% endwith %}
+
             <div class="container hero-content">
+
                 <div class="hero-copy" data-feature-copy>
-                    <p class="hero-label">Featured on MovieSpace</p>
+
+                    <p class="hero-label">
+                        Featured on MovieSpace
+                    </p>
+
                     <h1>{{ movie.title }}</h1>
+
                     <div class="hero-meta">
+
                         <span>{{ movie.release_year }}</span>
+
                         <span>{{ movie.get_category_display }}</span>
-                        <span class="age-badge">{{ movie.get_age_rating_display }}</span>
-                        {% if movie.average_rating %}<span class="hero-rating">&#9733; {{ movie.average_rating|floatformat:1 }} / 5</span>{% endif %}
+
+                        <span class="age-badge">
+
+                            {{ movie.get_age_rating_display }}
+
+                        </span>
+
+                        {% if movie.average_rating %}
+
+                            <span class="hero-rating">
+
+                                &#9733; {{ movie.average_rating|floatformat:1 }} / 5
+
+                            </span>
+
+                        {% endif %}
+
                     </div>
-                    <p class="hero-description">{{ movie.description|truncatewords:42 }}</p>
+
+                    <p class="hero-description">
+
+                        {{ movie.description|truncatewords:42 }}
+
+                    </p>
+
                     <div class="hero-actions">
+
                         {% include "components/trailer_button.html" with movie=movie only %}
-                        <a class="btn btn-outline" href="{% url 'movie_detail' movie.pk %}">Film Details {% include "components/icon.html" with name="arrow-up-right" only %}</a>
+
+                        <a class="btn btn-outline"
+                           href="{% url 'movie_detail' movie.pk %}">
+
+                            Film Details
+
+                            {% include "components/icon.html" with name="arrow-up-right" only %}
+
+                        </a>
+
                     </div>
+
                 </div>
+
             </div>
+
         </article>
+
     {% empty %}
+
         <div class="container hero-content">
+
             <div class="hero-copy">
+
                 <h1>Discover cinema</h1>
-                <a class="btn btn-primary" href="{% url 'movie_create' %}">Add Movie</a>
+
+                {% if user.is_superuser %}
+
+                    <a class="btn btn-primary"
+                       href="{% url 'movie_create' %}">
+
+                        Add Movie
+
+                    </a>
+
+                {% else %}
+
+                    <a class="btn btn-outline"
+                       href="{% url 'movie_list' %}">
+
+                        Browse Movies
+
+                    </a>
+
+                {% endif %}
+
             </div>
+
         </div>
+
     {% endfor %}
+
     {% if featured_movies|length > 1 %}
-        <div class="container hero-controls" data-hero-controls hidden>
+
+        <div class="container hero-controls"
+             data-hero-controls hidden>
+
             <div class="rail-controls">
-                <button type="button" data-hero-step="-1" aria-label="Previous featured film">{% include "components/icon.html" with name="chevron-left" only %}</button>
-                <button type="button" data-hero-pause aria-label="Pause slideshow"><span aria-hidden="true">&#8545;</span></button>
-                <button type="button" data-hero-step="1" aria-label="Next featured film">{% include "components/icon.html" with name="chevron-right" only %}</button>
+
+                <button type="button"
+                        data-hero-step="-1"
+                        aria-label="Previous featured film">
+
+                    {% include "components/icon.html" with name="chevron-left" only %}
+
+                </button>
+
+                <button type="button"
+                        data-hero-pause
+                        aria-label="Pause slideshow">
+
+                    <span aria-hidden="true">&#8545;</span>
+
+                </button>
+
+                <button type="button"
+                        data-hero-step="1"
+                        aria-label="Next featured film">
+
+                    {% include "components/icon.html" with name="chevron-right" only %}
+
+                </button>
+
             </div>
-            <div class="hero-indicators" aria-label="Choose a featured film">
+
+            <div class="hero-indicators"
+                 aria-label="Choose a featured film">
+
                 {% for movie in featured_movies %}
-                    <button type="button" data-slide-index="{{ forloop.counter0 }}" aria-label="Show {{ movie.title }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+
+                    <button type="button"
+                            data-slide-index="{{ forloop.counter0 }}"
+                            aria-label="Show {{ movie.title }}"
+                            aria-current="{% if forloop.first %}true{% else %}false{% endif %}">
+
+                    </button>
+
                 {% endfor %}
+
             </div>
+
         </div>
+
     {% endif %}
+
 </section>
 
 {% url 'movie_list' as movie_url %}
 {% url 'actor_list' as actor_url %}
+
 <div class="collection-band">
+
     {% include "components/discovery_rail.html" with title="Recent Movies" rail_id="recent-films" entries=recent_movies browse_url=movie_url kind="movie" only %}
+
     {% include "components/discovery_rail.html" with title="Top Rated Movies" rail_id="top-films" entries=top_rated_movies browse_url=movie_url kind="movie" only %}
+
     {% include "components/discovery_rail.html" with title="Top Actors" rail_id="top-actors" entries=top_actors browse_url=actor_url kind="actor" only %}
+
 </div>
+
 <section class="container home-section audience-section">
-    <div class="section-heading"><h2>Latest Reviews</h2></div>
+
+    <div class="section-heading">
+
+        <h2>Latest Reviews</h2>
+
+    </div>
+
     {% if latest_reviews %}
+
         <div class="reviews-grid">
+
             {% for review in latest_reviews %}
+
                 {% include "components/review_card.html" with review=review show_movie=True only %}
+
             {% endfor %}
+
         </div>
+
     {% else %}
+
         <p class="empty-state">No reviews yet.</p>
+
     {% endif %}
+
 </section>
+
 {% endblock %}

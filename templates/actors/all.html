@@ -11,7 +11,6 @@
 
 {% endblock %}
 
-
 {% block content %}
 
 <section class="container page-section">
@@ -24,19 +23,20 @@
 
         </div>
 
-        <a href="{% url 'actor_create' %}"
-           class="btn btn-primary">
+        {% if user.is_superuser %}
 
-            <i class="bi bi-person-plus"></i>
+            <a href="{% url 'actor_create' %}"
+               class="btn btn-primary">
 
-            Add Actor
+                <i class="bi bi-person-plus"></i>
 
-        </a>
+                Add Actor
+
+            </a>
+
+        {% endif %}
 
     </div>
-
-
-    <!-- Search -->
 
     <form method="get" class="catalog-filters">
 
@@ -52,8 +52,7 @@
 
         </div>
 
-        <button type="submit"
-                class="btn btn-primary">
+        <button type="submit" class="btn btn-primary">
 
             <i class="bi bi-search"></i>
 
@@ -72,9 +71,6 @@
 
     </form>
 
-
-    <!-- Results Count -->
-
     <div class="catalog-results">
 
         <p>
@@ -86,9 +82,6 @@
         </p>
 
     </div>
-
-
-    <!-- Actor Cards -->
 
     {% if actors %}
 
@@ -127,16 +120,18 @@
 
                 <h3>No actors yet</h3>
 
-                <p>
-                    Start building your collection of talented actors.
-                </p>
+                {% if user.is_superuser %}
 
-                <a href="{% url 'actor_create' %}"
-                   class="btn btn-primary">
+                    <p>Start building your collection of talented actors.</p>
 
-                    Add Actor
+                    <a href="{% url 'actor_create' %}"
+                       class="btn btn-primary">
 
-                </a>
+                        Add Actor
+
+                    </a>
+
+                {% endif %}
 
             {% endif %}
 
@@ -147,7 +142,6 @@
 </section>
 
 {% endblock %}
-
 
 {% block extra_js %}
 
