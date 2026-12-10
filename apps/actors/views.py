@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.db.models import Count, Avg
+from django.db.models import Count
+from django.views.decorators.cache import cache_control
 from django.core.paginator import Paginator
 
 from apps.accounts.decorators import admin_required
@@ -35,12 +36,13 @@ def actor_list(request):
     return render(request, "actors/all.html", context)
 
 
+@cache_control(private=True)
 def actor_detail(request, pk):
 
     actor = get_object_or_404(Actor, pk=pk)
 
-    movies = actor.movies.annotate(
-        review_average=Avg("reviews__score")
+    movies = actor.movies.with_review_average().with_bookmark_state(
+        request.user
     ).order_by("-release_year", "-pk")
 
     context = {

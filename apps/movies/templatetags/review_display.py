@@ -1,10 +1,8 @@
-import re
-
 from django import template
+from ..review_text import DEMO_PREFIX
 
 
 register = template.Library()
-DEMO_PREFIX = re.compile(r"^\[Demo review \d+\]\s+")
 
 
 @register.filter

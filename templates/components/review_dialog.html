@@ -1,0 +1,42 @@
+<dialog class="review-dialog" id="review-dialog" aria-labelledby="review-dialog-title"
+        aria-describedby="review-dialog-movie">
+    <form class="review-dialog-form" novalidate>
+        {% csrf_token %}
+        <header class="review-dialog-header">
+            <h2 id="review-dialog-title">
+                <i class="bi bi-trash" data-review-delete-icon aria-hidden="true" hidden></i>
+                <span data-review-dialog-title>Edit Review</span>
+            </h2>
+            <p id="review-dialog-movie" data-review-dialog-movie></p>
+        </header>
+        <p data-review-loading role="status" hidden>Loading review…</p>
+        <div data-review-edit-fields hidden>
+            <fieldset class="review-form-field" aria-describedby="review-edit-score-error">
+                <legend>Rating</legend>
+                <div class="star-rating" data-star-rating>
+                    {% for score in "12345" %}
+                        <label class="rating-choice">
+                            <input type="radio" name="score" value="{{ score }}" required>
+                            <span class="rating-symbol" aria-hidden="true">&#9733;</span>
+                            <span class="sr-only">{{ score }} out of 5 stars</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <output class="rating-readout" data-rating-readout aria-live="polite">Choose a score</output>
+                <p id="review-edit-score-error" class="review-field-error" role="alert" hidden></p>
+            </fieldset>
+            <div class="review-form-field">
+                <label for="review-edit-text">Your Review</label>
+                <textarea id="review-edit-text" name="text" rows="5" required
+                          aria-describedby="review-edit-text-error"></textarea>
+                <p id="review-edit-text-error" class="review-field-error" role="alert" hidden></p>
+            </div>
+        </div>
+        <p data-review-confirmation hidden>This review will be permanently deleted. This action cannot be undone.</p>
+        <div class="toast-stack review-dialog-notifications" data-review-notifications aria-label="Review notifications"></div>
+        <div class="review-dialog-actions">
+            <button type="button" class="btn btn-outline" data-review-cancel autofocus>Cancel</button>
+            <button type="submit" class="btn btn-primary" data-review-submit>Save Changes</button>
+        </div>
+    </form>
+</dialog>

@@ -37,35 +37,50 @@
     <link rel="stylesheet"
           href="{% static 'css/messages.css' %}">
 
+    <link rel="stylesheet"
+     href="{% static 'css/profile.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+    <link rel="stylesheet" href="{% static 'css/bookmarks.css' %}">
+
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
 
-    {% include "components/navbar.html" %}
+      {% include "components/navbar.html" %}
+      {% include "components/profile_reminder.html" %}
 
-    <main class="main-content">
+      <main class="main-content">
 
-        {% include "components/messages.html" %}
+            {% include "components/messages.html" %}
 
-        {% block content %}{% endblock %}
+            {% block content %}{% endblock %}
 
-    </main>
+      </main>
 
-    {% include "components/footer.html" %}
+      {% include "components/footer.html" %}
 
-    {% include "components/trailer_dialog.html" %}
+      {% include "components/trailer_dialog.html" %}
+      {% if user.is_authenticated %}
+            {% include "components/review_dialog.html" %}
+      {% endif %}
 
-    <script src="{% static 'js/main.js' %}" defer></script>
+      <script src="{% static 'js/main.js' %}" defer></script>
 
-    <script src="{% static 'js/cinema.js' %}" defer></script>
+      <script src="{% static 'js/cinema.js' %}" defer></script>
 
-    <script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+      <script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
 
-    <script src="{% static 'js/editorial-motion.js' %}" defer></script>
+      <script src="{% static 'js/editorial-motion.js' %}" defer></script>
 
-    <script src="{% static 'js/messages.js' %}" defer></script>
+      <script src="{% static 'js/messages.js' %}" defer></script>
+      <script src="{% static 'js/reviews.js' %}" defer></script>
+      {% if user.is_authenticated %}
+            <div hidden id="bookmark-session" data-login-url="{% url 'login' %}">{% csrf_token %}</div>
+      {% endif %}
+      <script src="{% static 'js/bookmarks.js' %}" defer></script>
 
-    {% block extra_js %}{% endblock %}
+      {% block extra_js %}{% endblock %}
 
 </body>
 

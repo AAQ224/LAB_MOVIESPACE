@@ -3,18 +3,22 @@ from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import Avg, Q, Prefetch
 from django.core.paginator import Paginator
-from django.views.decorators.http import require_POST
+from django.http import Http404, JsonResponse
+from django.views.decorators.cache import cache_control, never_cache
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.accounts.decorators import admin_required
 
-from .models import Movie, MovieImage, Review
+from .models import Bookmark, Movie, MovieImage, Review
 from .forms import MovieForm, ReviewForm, MovieImageForm
+from .review_text import DEMO_PREFIX
 
 
+@cache_control(private=True)
 def movie_list(request):
 
-    movies = Movie.objects.annotate(
-        review_average=Avg("reviews__score")
+    movies = Movie.objects.with_review_average().with_bookmark_state(
+        request.user
     ).order_by("-release_year", "-pk")
 
     search = request.GET.get("search", "").strip()
@@ -66,15 +70,16 @@ def movie_list(request):
     return render(request, "movies/all.html", context)
 
 
+@cache_control(private=True)
 def movie_detail(request, pk):
 
     movie = get_object_or_404(
-        Movie.objects.prefetch_related(
+        Movie.objects.with_bookmark_state(request.user).prefetch_related(
             "cast",
             "gallery",
             Prefetch(
                 "reviews",
-                queryset=Review.objects.select_related("user")
+                queryset=Review.objects.select_related("user", "user__profile")
             )
         ),
         pk=pk
@@ -136,6 +141,111 @@ def movie_detail(request, pk):
     }
 
     return render(request, "movies/detail.html", context)
+
+
+def _update_bookmark(request, pk, *, saved):
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            "success": False,
+            "message": "Please sign in to manage your watchlist.",
+        }, status=401)
+
+    movie = get_object_or_404(Movie, pk=pk)
+    bookmarks = Bookmark.objects.filter(user=request.user)
+    if saved:
+        bookmarks.get_or_create(movie=movie, user=request.user)
+        message = "Movie added to your watchlist."
+    else:
+        bookmarks.filter(movie=movie).delete()
+        message = "Movie removed from your watchlist."
+
+    return JsonResponse({
+        "success": True,
+        "bookmarked": saved,
+        "movie_id": movie.pk,
+        "bookmark_count": bookmarks.count(),
+        "message": message,
+    })
+
+
+@never_cache
+@require_POST
+def bookmark_add(request, pk):
+    return _update_bookmark(request, pk, saved=True)
+
+
+@never_cache
+@require_POST
+def bookmark_remove(request, pk):
+    return _update_bookmark(request, pk, saved=False)
+
+
+@require_http_methods(["GET", "POST"])
+def review_update(request, pk):
+    if not request.user.is_authenticated:
+        return review_error("Please sign in again to manage reviews.", 401)
+
+    try:
+        review = get_object_or_404(Review, pk=pk)
+    except Http404:
+        return review_error("This review no longer exists.", 404)
+
+    if review.user_id != request.user.pk:
+        return review_error("Only the author can edit this review.", 403)
+
+    marker = DEMO_PREFIX.match(review.text)
+    if request.method == "GET":
+        return JsonResponse({
+            "success": True,
+            "text": DEMO_PREFIX.sub("", review.text, count=1),
+            "score": review.score,
+        })
+
+    form = ReviewForm(request.POST, instance=review)
+    if not form.is_valid():
+        return JsonResponse({
+            "success": False,
+            "errors": {
+                field: [error["message"] for error in errors]
+                for field, errors in form.errors.get_json_data().items()
+            },
+        }, status=400)
+
+    # Limit the write to editable fields and never recreate a concurrently deleted row.
+    updated = Review.objects.filter(pk=review.pk, user_id=request.user.pk).update(
+        text=(marker.group() if marker else "") + form.cleaned_data["text"],
+        score=form.cleaned_data["score"],
+    )
+    if not updated:
+        return review_error("This review is no longer available to edit.", 404)
+
+    return JsonResponse({"success": True, "message": "Review updated successfully."})
+
+
+@require_POST
+def review_delete(request, pk):
+    if not request.user.is_authenticated:
+        return review_error("Please sign in again to manage reviews.", 401)
+
+    # Reuse the same scope for the delete to keep the authorization check at the write.
+    allowed = Review.objects.all() if request.user.is_superuser else Review.objects.filter(user=request.user)
+    try:
+        review = get_object_or_404(Review, pk=pk)
+    except Http404:
+        return review_error("This review no longer exists.", 404)
+
+    if review.user_id != request.user.pk and not request.user.is_superuser:
+        return review_error("You cannot delete this review.", 403)
+
+    deleted, _ = allowed.filter(pk=review.pk).delete()
+    if not deleted:
+        return review_error("This review is no longer available to delete.", 404)
+
+    return JsonResponse({"success": True, "message": "Review deleted successfully."})
+
+
+def review_error(message, status):
+    return JsonResponse({"success": False, "message": message}, status=status)
 
 
 @admin_required

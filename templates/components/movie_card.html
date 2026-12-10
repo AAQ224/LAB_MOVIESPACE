@@ -1,40 +1,43 @@
 <article class="movie-card">
 
-    <a href="{% url 'movie_detail' movie.pk %}"
-       class="movie-poster"
-       aria-label="View details for {{ movie.title }}">
+    <div class="bookmark-poster">
+        <a href="{% url 'movie_detail' movie.pk %}"
+           class="movie-poster"
+           aria-label="View details for {{ movie.title }}">
 
-        {% if movie.featured_image %}
+            {% if movie.featured_image %}
 
-            <img src="{{ movie.featured_image.url }}"
-                 alt="{{ movie.title }}"
-                 loading="lazy">
+                <img src="{{ movie.featured_image.url }}"
+                     alt="{{ movie.title }}"
+                     loading="lazy">
 
-        {% else %}
+            {% else %}
 
-            <div class="image-placeholder">
-                <i class="bi bi-film"></i>
-            </div>
+                <div class="image-placeholder">
+                    <i class="bi bi-film"></i>
+                </div>
 
-        {% endif %}
+            {% endif %}
 
-        <span class="poster-age-rating">
-            {{ movie.get_age_rating_display }}
-        </span>
-
-        <div class="poster-overlay">
-
-            <span>
-                View Details
+            <span class="poster-age-rating">
+                {{ movie.get_age_rating_display }}
             </span>
 
-        </div>
+            <div class="poster-overlay">
 
-    </a>
+                <span>
+                    View Details
+                </span>
+
+            </div>
+
+        </a>
+        {% include "components/bookmark_button.html" with movie=movie request=request only %}
+    </div>
 
     <div class="movie-card-content">
 
-        <div class="movie-rating">
+        <div class="movie-rating" data-review-rating="{{ movie.pk }}">
 
             <i class="bi bi-star-fill"></i>
 

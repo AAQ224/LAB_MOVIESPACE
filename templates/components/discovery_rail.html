@@ -1,4 +1,4 @@
-<section class="container home-section shelf shelf-{{ kind }}" aria-labelledby="{{ rail_id }}-heading" data-rail>
+<section class="container home-section shelf shelf-{{ kind }}" aria-labelledby="{{ rail_id }}-heading" data-rail="{{ rail_id }}">
     <div class="section-heading">
         <h2 id="{{ rail_id }}-heading">{{ title }}</h2>
         <div class="rail-heading-actions">
@@ -15,11 +15,11 @@
         <div class="discovery-rail" id="{{ rail_id }}" data-rail-track>
             <div class="shelf-items" data-rail-items>
                 {% for entry in entries %}
-                    <div class="shelf-item">
+                    <div class="shelf-item"{% if kind == "movie" %} data-rail-movie="{{ entry.pk }}"{% endif %}>
                         {% if kind == "actor" %}
                             {% include "components/actor_card.html" with actor=entry only %}
                         {% else %}
-                            {% include "components/movie_card.html" with movie=entry only %}
+                            {% include "components/movie_card.html" with movie=entry request=request only %}
                         {% endif %}
                     </div>
                 {% endfor %}

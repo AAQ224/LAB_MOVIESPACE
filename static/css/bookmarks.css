@@ -1,0 +1,105 @@
+.bookmark-poster {
+    position: relative;
+}
+
+.bookmark-poster-control {
+    position: absolute;
+    inset: 7px auto auto 7px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #ffffff45;
+    border-radius: var(--radius);
+    background: #08090ce8;
+    color: var(--text);
+}
+
+.bookmark-control[aria-pressed="true"] {
+    color: var(--primary);
+}
+
+.bookmark-control:not(:disabled):hover {
+    border-color: var(--primary);
+    color: var(--primary-hover);
+}
+
+.bookmark-control:focus-visible {
+    outline: 2px solid var(--primary-hover);
+    outline-offset: 2px;
+}
+
+.bookmark-control[aria-busy="true"] {
+    cursor: progress;
+    opacity: .7;
+}
+
+.bookmark-nav-count {
+    margin-inline-start: auto;
+    font-size: .75em;
+    color: var(--muted);
+}
+
+.profile-watchlist-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.watchlist .page-heading p {
+    margin-top: 8px;
+    color: var(--muted);
+}
+
+.watchlist .page-heading .watchlist-eyebrow {
+    margin: 0 0 8px;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: .13em;
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+.watchlist-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, .45fr) auto;
+    align-items: end;
+    gap: 10px;
+}
+
+.watchlist-empty > i {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--primary);
+    font-size: 2.5rem;
+}
+
+.watchlist-empty .btn {
+    margin-top: 14px;
+}
+
+.watchlist-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 14px;
+}
+
+.watchlist-summary .catalog-results {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .profile-watchlist-actions {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .watchlist-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

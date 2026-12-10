@@ -1,0 +1,55 @@
+{% if show_profile_reminder %}
+
+    {% if request.resolver_match.url_name != "edit_profile" and request.resolver_match.url_name != "user_profile" %}
+
+        <div class="container profile-reminder-wrapper">
+
+            <aside class="profile-reminder">
+
+                <div class="profile-reminder-icon">
+
+                    <i class="bi bi-person-exclamation"></i>
+
+                </div>
+
+                <div class="profile-reminder-content">
+
+                    <strong>
+
+                        Complete your profile
+
+                    </strong>
+
+                    <p>
+
+                        Add a profile picture and tell the
+                        community a little about yourself.
+
+                    </p>
+
+                </div>
+
+                <span class="profile-reminder-percent">
+
+                    {{ profile_completion }}%
+
+                </span>
+
+                <a
+                    href="{% url 'edit_profile' %}"
+                    class="profile-btn profile-btn-secondary"
+                >
+
+                    Update Profile
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </aside>
+
+        </div>
+
+    {% endif %}
+
+{% endif %}

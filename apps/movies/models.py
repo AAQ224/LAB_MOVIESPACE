@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Avg
+from django.db.models import Avg, Exists, OuterRef
 from django.core.validators import (
     MinValueValidator,
     MaxValueValidator
@@ -8,7 +8,21 @@ from django.core.validators import (
 from .trailers import validate_youtube_url, youtube_video_id
 
 
+class MovieQuerySet(models.QuerySet):
+    def with_bookmark_state(self, user):
+        if not user.is_authenticated:
+            return self
+        return self.annotate(is_bookmarked=Exists(
+            Bookmark.objects.filter(user=user, movie_id=OuterRef("pk"))
+        ))
+
+    def with_review_average(self):
+        return self.annotate(review_average=Avg("reviews__score"))
+
+
 class Movie(models.Model):
+    objects = MovieQuerySet.as_manager()
+
 
     class Category(models.TextChoices):
         ACTION = "ACTION", "Action"
@@ -146,3 +160,24 @@ class MovieImage(models.Model):
 
     def __str__(self):
         return f"{self.movie.title} - Image {self.pk}"
+
+class Bookmark(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+    )
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE, related_name="bookmarks")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "movie"],
+                name="unique_user_movie_bookmark",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} - {self.movie}"

@@ -125,15 +125,46 @@
 
                         <summary>
 
-                            <i class="bi bi-person-circle"></i>
+                            <!-- Profile Avatar -->
 
-                            {{ user.username|truncatechars:18 }}
+                            <span class="nav-profile-avatar">
+
+                                {% if current_profile.avatar %}
+
+                                    <img
+                                        src="{{ current_profile.avatar.url }}"
+                                        alt="{{ user.username }}"
+                                    >
+
+                                {% else %}
+
+                                    {{ user.username|first|upper }}
+
+                                {% endif %}
+
+                            </span>
+
+                            <span>
+                                {{ user.username|truncatechars:18 }}
+                            </span>
+
+                            {% if show_profile_reminder %}
+
+                                <span class="account-notification-dot"
+                                      title="Your profile is incomplete"
+                                      aria-label="Your profile is incomplete">
+                                </span>
+
+                            {% endif %}
 
                             <i class="bi bi-chevron-down"></i>
 
                         </summary>
 
+
                         <div class="account-dropdown">
+
+                            <!-- Account Information -->
 
                             <div class="account-info">
 
@@ -166,6 +197,77 @@
                             </div>
 
 
+                            <!-- Profile Completion -->
+
+                            {% if show_profile_reminder %}
+
+                                <div class="account-completion">
+
+                                    <div class="account-completion-heading">
+
+                                        <span>Profile completion</span>
+
+                                        <strong>
+                                            {{ profile_completion }}%
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="account-completion-track"
+                                         role="progressbar"
+                                         aria-label="Profile completion"
+                                         aria-valuenow="{{ profile_completion }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+
+                                        <div class="account-completion-fill"
+                                             style="width: {{ profile_completion }}%;">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            <a href="{% url 'watchlist' %}" class="account-dropdown-link">
+                                <i class="bi bi-bookmark" aria-hidden="true"></i>
+                                My Watchlist <span class="bookmark-nav-count" data-bookmark-count>{{ bookmark_count }}</span>
+                            </a>
+
+                            <!-- My Profile -->
+
+                            <a href="{% url 'my_profile' %}"
+                               class="account-dropdown-link">
+
+                                <i class="bi bi-person-circle"></i>
+                                My Profile
+
+                            </a>
+
+
+                            <!-- Edit Profile -->
+
+                            <a href="{% url 'edit_profile' %}"
+                               class="account-dropdown-link">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit Profile
+
+                                {% if show_profile_reminder %}
+
+                                    <span class="account-update-label">
+                                        Update
+                                    </span>
+
+                                {% endif %}
+
+                            </a>
+
+
+                            <!-- Admin Dashboard -->
+
                             {% if user.is_superuser %}
 
                                 <a href="{% url 'admin:index' %}"
@@ -178,6 +280,8 @@
 
                             {% endif %}
 
+
+                            <!-- Logout -->
 
                             <form method="post"
                                   action="{% url 'logout' %}">

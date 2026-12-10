@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Watchlist | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+<link rel="stylesheet" href="{% static 'css/pagination.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="container page-section watchlist">
+    <header class="catalog-heading">
+        <div class="page-heading">
+            <p class="watchlist-eyebrow">Your personal collection</p>
+            <h1>My Watchlist</h1>
+            <p>Keep track of movies you want to watch.</p>
+        </div>
+    </header>
+
+    <form method="get" class="catalog-filters watchlist-filters" aria-label="Filter your watchlist">
+        <div class="filter-field">
+            <label for="watchlist-search">Find a saved movie</label>
+            <div class="filter-search">
+                {% include "components/icon.html" with name="search" only %}
+                <input id="watchlist-search" type="search" name="search" value="{{ search }}" placeholder="Search title">
+            </div>
+        </div>
+        <div class="filter-field">
+            <label for="watchlist-sort">Sort by</label>
+            <select id="watchlist-sort" name="sort">
+                {% for value, option in sort_options %}
+                    <option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ option.0 }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+    </form>
+
+    <div class="film-results" data-watchlist-page="{{ page_obj.number }}">
+        <div class="watchlist-summary">
+            <p class="catalog-results" aria-live="polite"><span data-bookmark-count>{{ bookmark_count }}</span> saved</p>
+            {% if bookmark_count %}
+                <a href="{% url 'movie_list' %}" class="btn btn-outline">Browse Movies</a>
+            {% endif %}
+        </div>
+
+        {% if page_obj.object_list %}
+            <div class="movies-grid">
+                {% for movie in page_obj %}
+                    {% include "components/movie_card.html" with movie=movie request=request only %}
+                {% endfor %}
+            </div>
+        {% elif bookmark_count %}
+            <div class="empty-state watchlist-empty" tabindex="-1" data-watchlist-focus>
+                <h2>No matching movies.</h2>
+                <p>Try a different search or filter.</p>
+                <a href="{% querystring request.GET search=None page=None %}" class="btn btn-outline">Clear Search</a>
+            </div>
+        {% else %}
+            <div class="empty-state watchlist-empty" tabindex="-1" data-watchlist-focus>
+                <i class="bi bi-bookmark" aria-hidden="true"></i>
+                <h2>Your watchlist is empty.</h2>
+                <p>Save movies you want to watch and find them here anytime.</p>
+                <a href="{% url 'movie_list' %}" class="btn btn-primary">Browse Movies</a>
+            </div>
+        {% endif %}
+
+        {% include "components/pagination.html" %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pagination.js' %}" defer></script>
+{% endblock %}

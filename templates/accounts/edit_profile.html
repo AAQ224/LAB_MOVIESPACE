@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Edit Profile | MovieSpace
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="container profile-page edit-profile-page">
+
+    <a
+        href="{% url 'my_profile' %}"
+        class="profile-back"
+    >
+
+        <i class="bi bi-arrow-left"></i>
+
+        Back to Profile
+
+    </a>
+
+    <div class="profile-section-heading">
+
+        <div>
+
+            <span class="profile-eyebrow">
+                YOUR ACCOUNT
+            </span>
+
+            <h1>Edit Profile</h1>
+
+            <p>
+                Personalize your MovieSpace experience.
+            </p>
+
+        </div>
+
+    </div>
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        class="edit-profile-form"
+    >
+
+        {% csrf_token %}
+
+        {{ user_form.non_field_errors }}
+
+        {{ profile_form.non_field_errors }}
+
+        <!-- Profile Picture -->
+
+        <section class="profile-form-card">
+
+            <div class="profile-form-heading">
+
+                <h2>Profile Picture</h2>
+
+                <p>
+                    Choose how you appear to the community.
+                </p>
+
+            </div>
+
+            <div class="avatar-upload">
+
+                <div class="avatar-preview">
+
+                    <img
+                        id="avatar-preview"
+                        {% if profile.avatar %}
+                            src="{{ profile.avatar.url }}"
+                        {% else %}
+                            hidden
+                        {% endif %}
+                        alt="Profile preview"
+                    >
+
+                    <span
+                        id="avatar-placeholder"
+                        {% if profile.avatar %}hidden{% endif %}
+                    >
+
+                        {{ user.username|first|upper }}
+
+                    </span>
+
+                </div>
+
+                <div class="avatar-upload-content">
+
+                    <label
+                        for="avatar-input"
+                        class="profile-btn profile-btn-secondary"
+                    >
+
+                        <i class="bi bi-upload"></i>
+
+                        Upload Picture
+
+                    </label>
+
+                    <div class="avatar-file-input">
+
+                        {{ profile_form.avatar }}
+
+                    </div>
+
+                    <p>
+
+                        JPG, PNG or WEBP. Maximum 5 MB.
+
+                    </p>
+
+                    <span id="avatar-file-name"></span>
+
+                    {% for error in profile_form.avatar.errors %}
+
+                        <p class="profile-error">
+
+                            {{ error }}
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Personal Information -->
+
+        <section class="profile-form-card">
+
+            <div class="profile-form-heading">
+
+                <h2>Personal Information</h2>
+
+                <p>Manage your basic account details.</p>
+
+            </div>
+
+            <div class="profile-form-grid">
+
+                {% for field in user_form %}
+
+                    <div class="profile-form-field">
+
+                        <label for="{{ field.id_for_label }}">
+
+                            {{ field.label }}
+
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.name == "email" %}
+
+                            <small>
+
+                                Your email is not publicly visible.
+
+                            </small>
+
+                        {% endif %}
+
+                        {% for error in field.errors %}
+
+                            <p class="profile-error">
+
+                                {{ error }}
+
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="profile-form-field">
+
+                    <label>Username</label>
+
+                    <input
+                        class="profile-input"
+                        value="{{ user.username }}"
+                        disabled
+                    >
+
+                    <small>
+                        Your username cannot be changed here.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- About You -->
+
+        <section class="profile-form-card">
+
+            <div class="profile-form-heading">
+
+                <h2>About You</h2>
+
+                <p>
+
+                    Tell the community about yourself and
+                    the movies you enjoy.
+
+                </p>
+
+            </div>
+
+            <div class="profile-form-field">
+
+                <label for="{{ profile_form.bio.id_for_label }}">
+
+                    Biography
+
+                </label>
+
+                {{ profile_form.bio }}
+
+                <div class="bio-counter">
+
+                    <span>Maximum 500 characters</span>
+
+                    <span id="bio-count">0 / 500</span>
+
+                </div>
+
+                {% for error in profile_form.bio.errors %}
+
+                    <p class="profile-error">
+                        {{ error }}
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="profile-form-grid">
+
+                <div class="profile-form-field">
+
+                    <label for="{{ profile_form.location.id_for_label }}">
+
+                        Location
+
+                    </label>
+
+                    {{ profile_form.location }}
+
+                    {% for error in profile_form.location.errors %}
+
+                        <p class="profile-error">
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="profile-form-field">
+
+                    <label for="{{ profile_form.favorite_genre.id_for_label }}">
+
+                        Favorite Genre
+
+                    </label>
+
+                    {{ profile_form.favorite_genre }}
+
+                    {% for error in profile_form.favorite_genre.errors %}
+
+                        <p class="profile-error">
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="profile-form-actions">
+
+            <a
+                href="{% url 'my_profile' %}"
+                class="profile-btn profile-btn-secondary"
+            >
+
+                Cancel
+
+            </a>
+
+            <button
+                type="submit"
+                class="profile-btn profile-btn-primary"
+            >
+
+                <i class="bi bi-check2"></i>
+
+                Save Changes
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'js/profile.js' %}" defer></script>
+
+{% endblock %}

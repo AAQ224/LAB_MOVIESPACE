@@ -2,16 +2,16 @@ import json
 from pathlib import Path
 
 from django.shortcuts import render
-from django.db.models import Avg, Count, Exists, OuterRef
+from django.db.models import Count, Exists, OuterRef
+from django.views.decorators.cache import cache_control
 from apps.movies.models import Movie, MovieImage, Review
 from apps.actors.models import Actor
 
 
+@cache_control(private=True)
 def home(request):
 
-    movies = Movie.objects.annotate(
-        review_average=Avg("reviews__score")
-    )
+    movies = Movie.objects.with_review_average().with_bookmark_state(request.user)
 
     recent_movies = movies.order_by(
         "-release_year",
@@ -49,11 +49,9 @@ def home(request):
 
     latest_reviews = Review.objects.select_related(
         "movie",
-        "user"
-    ).order_by(
-        "-created_at",
-        "-id"
-    )[:6]
+        "user",
+        "user__profile",
+    ).order_by("-created_at", "-id")[:6]
 
     top_rated_movies = list(
         movies.filter(

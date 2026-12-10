@@ -1,0 +1,23 @@
+{% if request.user.is_authenticated %}
+    <button type="button"
+            class="bookmark-control {% if expanded %}btn btn-outline{% else %}bookmark-poster-control{% endif %}"
+            data-bookmark-button
+            data-movie-id="{{ movie.pk }}"
+            data-bookmarked="{{ movie.is_bookmarked|yesno:'true,false,false' }}"
+            data-bookmark-add-url="{% url 'bookmark_add' movie.pk %}"
+            data-bookmark-remove-url="{% url 'bookmark_remove' movie.pk %}"
+            aria-pressed="{{ movie.is_bookmarked|yesno:'true,false,false' }}"
+            aria-label="{% if movie.is_bookmarked %}Remove from watchlist{% else %}Add to watchlist{% endif %}">
+        <i class="bi {% if movie.is_bookmarked %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}" aria-hidden="true"></i>
+        {% if expanded %}
+            <span data-bookmark-label>{% if movie.is_bookmarked %}Saved to Watchlist{% else %}Add to Watchlist{% endif %}</span>
+        {% endif %}
+    </button>
+{% else %}
+    <a class="bookmark-control {% if expanded %}btn btn-outline{% else %}bookmark-poster-control{% endif %}"
+       href="{% url 'login' %}?next={{ request.get_full_path|urlencode:'' }}"
+       aria-label="Sign in to add to watchlist" title="Sign in to add to watchlist">
+        <i class="bi bi-bookmark" aria-hidden="true"></i>
+        {% if expanded %}Add to Watchlist{% endif %}
+    </a>
+{% endif %}

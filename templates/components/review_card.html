@@ -1,27 +1,70 @@
 {% load review_display %}
 
-<article class="review-card">
+<article class="review-card" data-review-id="{{ review.pk }}">
 
     <header class="review-header">
 
-        <span class="review-avatar" aria-hidden="true">
-            <i class="bi bi-person-fill"></i>
-        </span>
+        {% if review.user %}
+
+            <a
+                href="{% url 'user_profile' review.user.username %}"
+                class="review-avatar"
+                aria-label="View {{ review.user.username }} profile"
+            >
+
+                {% if review.user.profile.avatar %}
+
+                    <img
+                        src="{{ review.user.profile.avatar.url }}"
+                        alt="{{ review.user.username }}"
+                        loading="lazy"
+                    >
+
+                {% else %}
+
+                    {{ review.user.username|first|upper }}
+
+                {% endif %}
+
+            </a>
+
+        {% else %}
+
+            <span class="review-avatar">
+
+                <i class="bi bi-person-fill"></i>
+
+            </span>
+
+        {% endif %}
 
         <div class="review-author">
 
             <strong>
 
                 {% if review.user %}
-                    {{ review.user.username }}
+
+                    <a
+                        href="{% url 'user_profile' review.user.username %}"
+                        class="review-author-link"
+                    >
+
+                        {{ review.user.username }}
+
+                    </a>
+
                 {% else %}
+
                     Guest
+
                 {% endif %}
 
             </strong>
 
-            <time class="review-date"
-                  datetime="{{ review.created_at|date:'c' }}">
+            <time
+                class="review-date"
+                datetime="{{ review.created_at|date:'c' }}"
+            >
 
                 {{ review.created_at|date:"M d, Y" }}
 
@@ -32,25 +75,52 @@
         {% if review.text|is_demo_review %}
 
             <span class="review-demo">
+
                 Demo review
+
             </span>
 
         {% endif %}
 
+        {% if viewer.is_authenticated %}
+            {% if viewer.pk == review.user_id or viewer.is_superuser %}
+                <button type="button" class="review-action-toggle"
+                        popovertarget="review-menu-{{ review.pk }}"
+                        aria-label="Review actions">
+                    <i class="bi bi-three-dots" aria-hidden="true"></i>
+                </button>
+                <div class="review-menu" id="review-menu-{{ review.pk }}" popover
+                     data-review-movie="{{ review.movie.title }}">
+                    {% if viewer.pk == review.user_id %}
+                        <button type="button" data-review-action="edit"
+                                data-review-url="{% url 'review_update' review.pk %}">Edit Review</button>
+                    {% endif %}
+                    <button type="button" class="review-menu-delete" data-review-action="delete"
+                            data-review-url="{% url 'review_delete' review.pk %}">Delete Review</button>
+                </div>
+            {% endif %}
+        {% endif %}
+
     </header>
 
-    <div class="review-stars"
-         role="img"
-         aria-label="{{ review.score }} out of 5 stars">
+    <div
+        class="review-stars"
+        role="img"
+        aria-label="{{ review.score }} out of 5 stars"
+    >
 
         {% for star in "12345" %}
 
             <span aria-hidden="true">
 
                 {% if forloop.counter <= review.score %}
+
                     &#9733;
+
                 {% else %}
+
                     &#9734;
+
                 {% endif %}
 
             </span>
@@ -67,8 +137,10 @@
 
     {% if show_movie %}
 
-        <a href="{% url 'movie_detail' review.movie.pk %}"
-           class="review-movie">
+        <a
+            href="{% url 'movie_detail' review.movie.pk %}"
+            class="review-movie"
+        >
 
             {{ review.movie.title }}
 

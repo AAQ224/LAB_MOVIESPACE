@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Movie, Review, MovieImage
+from .models import Bookmark, Movie, Review, MovieImage
 
 # Register your models here.
 
@@ -63,3 +63,12 @@ class MovieImageAdmin(admin.ModelAdmin):
         "movie",
         "image",
     )
+
+@admin.register(Bookmark)
+class BookmarkAdmin(admin.ModelAdmin):
+    list_display = ("user", "movie", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("user__username", "movie__title")
+    ordering = ("-created_at", "-pk")
+    readonly_fields = ("created_at",)
+    list_select_related = ("user", "movie")

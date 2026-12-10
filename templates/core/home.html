@@ -28,6 +28,7 @@
 
         <article class="hero-slide"
                  data-slide
+                 data-feature-movie="{{ movie.pk }}"
                  {% if not forloop.first %}hidden{% endif %}>
 
             {% with still=movie.gallery.all.0 %}
@@ -78,15 +79,11 @@
 
                         </span>
 
-                        {% if movie.average_rating %}
-
-                            <span class="hero-rating">
-
-                                &#9733; {{ movie.average_rating|floatformat:1 }} / 5
-
+                        {% with rating=movie.average_rating %}
+                            <span class="hero-rating" {% if not rating %}hidden{% endif %}>
+                                {% if rating %}&#9733; {{ rating|floatformat:1 }} / 5{% endif %}
                             </span>
-
-                        {% endif %}
+                        {% endwith %}
 
                     </div>
 
@@ -211,19 +208,19 @@
 
 <div class="collection-band">
 
-    {% include "components/discovery_rail.html" with title="Recent Movies" rail_id="recent-films" entries=recent_movies browse_url=movie_url kind="movie" only %}
+    {% include "components/discovery_rail.html" with title="Recent Movies" rail_id="recent-films" entries=recent_movies browse_url=movie_url kind="movie" request=request only %}
 
-    {% include "components/discovery_rail.html" with title="Top Rated Movies" rail_id="top-films" entries=top_rated_movies browse_url=movie_url kind="movie" only %}
+    {% include "components/discovery_rail.html" with title="Top Rated Movies" rail_id="top-films" entries=top_rated_movies browse_url=movie_url kind="movie" request=request only %}
 
     {% include "components/discovery_rail.html" with title="Top Actors" rail_id="top-actors" entries=top_actors browse_url=actor_url kind="actor" only %}
 
 </div>
 
-<section class="container home-section audience-section">
+<section class="container home-section audience-section" data-review-refresh="latest">
 
     <div class="section-heading">
 
-        <h2>Latest Reviews</h2>
+        <h2 tabindex="-1" data-review-focus>Latest Reviews</h2>
 
     </div>
 
@@ -233,7 +230,7 @@
 
             {% for review in latest_reviews %}
 
-                {% include "components/review_card.html" with review=review show_movie=True only %}
+                {% include "components/review_card.html" with review=review show_movie=True viewer=request.user only %}
 
             {% endfor %}
 
