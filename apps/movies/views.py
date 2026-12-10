@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import Avg, Q, Prefetch
 from django.core.paginator import Paginator
@@ -11,6 +12,7 @@ from apps.accounts.decorators import admin_required
 
 from .models import Bookmark, Movie, MovieImage, Review
 from .forms import MovieForm, ReviewForm, MovieImageForm
+from .permissions import can_manage_review
 from .review_text import DEMO_PREFIX
 
 
@@ -180,6 +182,7 @@ def bookmark_remove(request, pk):
     return _update_bookmark(request, pk, saved=False)
 
 
+@never_cache
 @require_http_methods(["GET", "POST"])
 def review_update(request, pk):
     if not request.user.is_authenticated:
@@ -190,8 +193,8 @@ def review_update(request, pk):
     except Http404:
         return review_error("This review no longer exists.", 404)
 
-    if review.user_id != request.user.pk:
-        return review_error("Only the author can edit this review.", 403)
+    if not can_manage_review(request.user, review, "change"):
+        return review_error("You do not have permission to edit this review.", 403)
 
     marker = DEMO_PREFIX.match(review.text)
     if request.method == "GET":
@@ -211,8 +214,8 @@ def review_update(request, pk):
             },
         }, status=400)
 
-    # Limit the write to editable fields and never recreate a concurrently deleted row.
-    updated = Review.objects.filter(pk=review.pk, user_id=request.user.pk).update(
+    # Match the authorized row and avoid recreating a concurrently deleted review.
+    updated = Review.objects.filter(pk=review.pk, user_id=review.user_id).update(
         text=(marker.group() if marker else "") + form.cleaned_data["text"],
         score=form.cleaned_data["score"],
     )
@@ -227,17 +230,15 @@ def review_delete(request, pk):
     if not request.user.is_authenticated:
         return review_error("Please sign in again to manage reviews.", 401)
 
-    # Reuse the same scope for the delete to keep the authorization check at the write.
-    allowed = Review.objects.all() if request.user.is_superuser else Review.objects.filter(user=request.user)
     try:
         review = get_object_or_404(Review, pk=pk)
     except Http404:
         return review_error("This review no longer exists.", 404)
 
-    if review.user_id != request.user.pk and not request.user.is_superuser:
-        return review_error("You cannot delete this review.", 403)
+    if not can_manage_review(request.user, review, "delete"):
+        return review_error("You do not have permission to delete this review.", 403)
 
-    deleted, _ = allowed.filter(pk=review.pk).delete()
+    deleted, _ = Review.objects.filter(pk=review.pk, user_id=review.user_id).delete()
     if not deleted:
         return review_error("This review is no longer available to delete.", 404)
 
@@ -248,7 +249,8 @@ def review_error(message, status):
     return JsonResponse({"success": False, "message": message}, status=status)
 
 
-@admin_required
+@login_required
+@permission_required("movies.add_movie", raise_exception=True)
 def movie_create(request):
 
     if request.method == "POST":
@@ -284,7 +286,8 @@ def movie_create(request):
     return render(request, "movies/form.html", context)
 
 
-@admin_required
+@login_required
+@permission_required("movies.change_movie", raise_exception=True)
 def movie_update(request, pk):
 
     movie = get_object_or_404(Movie, pk=pk)
@@ -331,7 +334,9 @@ def movie_update(request, pk):
     return render(request, "movies/form.html", context)
 
 
-@admin_required
+@login_required
+@permission_required("movies.delete_movie", raise_exception=True)
+@require_http_methods(["GET", "POST"])
 def movie_delete(request, pk):
 
     movie = get_object_or_404(Movie, pk=pk)

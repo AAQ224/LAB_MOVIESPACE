@@ -23,7 +23,7 @@
 
         </div>
 
-        {% if user.is_superuser %}
+        {% if perms.actors.add_actor %}
 
             <a href="{% url 'actor_create' %}"
                class="btn btn-primary">
@@ -120,7 +120,7 @@
 
                 <h3>No actors yet</h3>
 
-                {% if user.is_superuser %}
+                {% if perms.actors.add_actor %}
 
                     <p>Start building your collection of talented actors.</p>
 

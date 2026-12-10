@@ -1,8 +1,11 @@
 from django import template
+
+from ..permissions import can_manage_review
 from ..review_text import DEMO_PREFIX
 
 
 register = template.Library()
+register.simple_tag(can_manage_review)
 
 
 @register.filter

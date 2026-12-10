@@ -377,7 +377,7 @@
 
     <!-- Gallery Management -->
 
-    {% if movie %}
+    {% if user.is_superuser and movie %}
 
         <section class="editor-card gallery-management"
                  id="manage-gallery">
@@ -491,7 +491,7 @@
 
         </section>
 
-    {% else %}
+    {% elif user.is_superuser and not movie %}
 
         <div class="editor-notice">
 

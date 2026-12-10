@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}User Management | MovieSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+<link rel="stylesheet" href="{% static 'css/pagination.css' %}">
+<link rel="stylesheet" href="{% static 'css/user-management.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="container page-section user-management">
+    <header class="catalog-heading">
+        <div class="page-heading"><h1>User Management</h1></div>
+    </header>
+
+    <form class="catalog-filters user-search" method="get" role="search">
+        <div class="filter-field">
+            <label for="user-search">Search by username</label>
+            <input type="search" name="search" id="user-search" value="{{ search }}">
+        </div>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    <ul class="managed-users">
+        {% for account in page_obj %}
+            <li class="managed-user">
+                <div class="managed-user-identity">
+                    {% if account.profile.avatar %}
+                        <img src="{{ account.profile.avatar.url }}" alt="" loading="lazy">
+                    {% else %}
+                        <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    {% endif %}
+                    <div>
+                        <strong>{{ account.username }}</strong>
+                        <p>{% if account.is_active %}Active{% else %}Inactive{% endif %}{% if account.is_superuser %} &middot; Superuser{% elif account.is_staff %} &middot; Staff{% endif %}</p>
+                    </div>
+                </div>
+                <p class="managed-user-groups"><span>Groups</span>
+                    <strong data-user-groups aria-live="polite">{{ account.groups.all|join:", "|default:"None" }}</strong>
+                </p>
+                {% if not account.is_superuser %}
+                    <button type="button" class="btn btn-outline" data-manage-groups
+                            data-url="{% url 'manage_user_groups' account.pk %}"
+                            data-username="{{ account.username }}">Manage Groups</button>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="empty-state">No users found.</li>
+        {% endfor %}
+    </ul>
+
+    {% include "components/pagination.html" %}
+</section>
+
+<dialog class="review-dialog" id="manage-groups-dialog" aria-labelledby="manage-groups-title">
+    <form class="review-dialog-form" method="post">
+        {% csrf_token %}
+        <header class="review-dialog-header">
+            <h2 id="manage-groups-title">Manage Groups</h2>
+            <p data-group-username></p>
+        </header>
+        <p role="status" data-group-status hidden></p>
+        <fieldset disabled class="lab-group-options">
+            <legend>Group membership</legend>
+            <label><input type="checkbox" name="groups" value="Editors">
+                <span><strong>Editors</strong><small>Manage movies and actors.</small></span>
+            </label>
+            <label><input type="checkbox" name="groups" value="Moderators">
+                <span><strong>Moderators</strong><small>Delete other users' reviews.</small></span>
+            </label>
+        </fieldset>
+        <div data-group-effective hidden>
+            <strong>Current effective access</strong>
+            <p data-group-capabilities></p>
+            <small>Direct permissions and other groups can also grant this access.</small>
+        </div>
+        <div class="toast-stack review-dialog-notifications" data-group-notifications aria-label="Group notifications"></div>
+        <div class="review-dialog-actions">
+            <button type="button" class="btn btn-outline" data-group-close autofocus>Cancel</button>
+            <button type="submit" class="btn btn-primary" disabled>Save Groups</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/user-management.js' %}" defer></script>
+{% endblock %}

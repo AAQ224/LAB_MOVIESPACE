@@ -79,9 +79,7 @@
             </a>
 
 
-            <!-- Admin Only -->
-
-            {% if user.is_superuser %}
+            {% if perms.movies.add_movie or perms.actors.add_actor %}
 
                 <details class="add-content">
 
@@ -94,19 +92,23 @@
 
                     <div class="add-content-links">
 
+                        {% if perms.movies.add_movie %}
                         <a href="{% url 'movie_create' %}">
 
                             <i class="bi bi-film"></i>
                             Add Movie
 
                         </a>
+                        {% endif %}
 
+                        {% if perms.actors.add_actor %}
                         <a href="{% url 'actor_create' %}">
 
                             <i class="bi bi-person-plus"></i>
                             Add Actor
 
                         </a>
+                        {% endif %}
 
                     </div>
 
@@ -269,6 +271,10 @@
                             <!-- Admin Dashboard -->
 
                             {% if user.is_superuser %}
+
+                                <a href="{% url 'user_management' %}" class="account-dropdown-link">
+                                    <i class="bi bi-people"></i> User Management
+                                </a>
 
                                 <a href="{% url 'admin:index' %}"
                                    class="account-dropdown-link">

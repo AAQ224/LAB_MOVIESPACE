@@ -1,15 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count
 from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_http_methods
 from django.core.paginator import Paginator
-
-from apps.accounts.decorators import admin_required
 
 from .models import Actor
 from .forms import ActorForm
 
 
+@cache_control(private=True)
 def actor_list(request):
 
     actors = Actor.objects.annotate(
@@ -53,7 +54,8 @@ def actor_detail(request, pk):
     return render(request, "actors/detail.html", context)
 
 
-@admin_required
+@login_required
+@permission_required("actors.add_actor", raise_exception=True)
 def actor_create(request):
 
     if request.method == "POST":
@@ -89,7 +91,8 @@ def actor_create(request):
     return render(request, "actors/form.html", context)
 
 
-@admin_required
+@login_required
+@permission_required("actors.change_actor", raise_exception=True)
 def actor_update(request, pk):
 
     actor = get_object_or_404(Actor, pk=pk)
@@ -132,7 +135,9 @@ def actor_update(request, pk):
     return render(request, "actors/form.html", context)
 
 
-@admin_required
+@login_required
+@permission_required("actors.delete_actor", raise_exception=True)
+@require_http_methods(["GET", "POST"])
 def actor_delete(request, pk):
 
     actor = get_object_or_404(Actor, pk=pk)

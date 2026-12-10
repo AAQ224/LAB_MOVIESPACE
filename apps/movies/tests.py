@@ -1,9 +1,12 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
 from django.contrib.sessions.models import Session
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .models import Movie, Review
+from apps.actors.models import Actor
+
+from .models import Bookmark, Movie, Review
 
 
 class ReviewManagementTests(TestCase):
@@ -14,6 +17,21 @@ class ReviewManagementTests(TestCase):
         cls.other = users.create_user("other-member")
         cls.staff = users.create_user("staff-member", is_staff=True)
         cls.superuser = users.create_user("review-moderator", is_staff=True, is_superuser=True)
+        cls.editor = users.create_user("review-editor")
+        cls.deleter = users.create_user("review-deleter")
+        cls.group_member = users.create_user("review-group-member")
+        review_permissions = Permission.objects.filter(
+            content_type__app_label="movies", content_type__model="review",
+        )
+        cls.change_permission = review_permissions.get(codename="change_review")
+        cls.delete_permission = review_permissions.get(codename="delete_review")
+        cls.editor.user_permissions.add(cls.change_permission)
+        cls.deleter.user_permissions.add(cls.delete_permission)
+        cls.group = Group.objects.create(name="Community review team")
+        cls.group.permissions.set(review_permissions.filter(
+            codename__in=["view_review", "change_review", "delete_review"],
+        ))
+        cls.group_member.groups.add(cls.group)
         cls.movie = cls.make_movie("Reviewed movie")
         cls.other_movie = cls.make_movie("Other movie")
         cls.review = Review.objects.create(
@@ -39,6 +57,7 @@ class ReviewManagementTests(TestCase):
         return self.client.post(self.url("review_update"), {"text": text, "score": score, **data})
 
     def test_guest_and_expired_session_cannot_modify_reviews(self):
+        self.assertEqual(self.client.get(self.url("review_update")).status_code, 401)
         for action in ("review_update", "review_delete"):
             with self.subTest(action=action):
                 self.assertEqual(self.client.post(self.url(action)).status_code, 401)
@@ -57,8 +76,8 @@ class ReviewManagementTests(TestCase):
         response = self.client.get(self.url("review_update"))
         self.assertEqual(response.json(), {"success": True, "text": "Original review", "score": 3})
 
-    def test_only_owners_can_edit(self):
-        for user in (self.other, self.staff, self.superuser):
+    def test_members_without_change_permission_cannot_edit_others(self):
+        for user in (self.other, self.staff, self.deleter):
             with self.subTest(user=user):
                 self.client.force_login(user)
                 self.assertEqual(self.client.get(self.url("review_update")).status_code, 403)
@@ -83,12 +102,18 @@ class ReviewManagementTests(TestCase):
         self.assertEqual(Review.objects.count(), count)
         self.assertEqual(self.movie.average_rating, 3.0)
 
-    def test_superuser_can_edit_own_review(self):
+    def test_superuser_can_edit_and_delete_any_review(self):
         self.client.force_login(self.superuser)
-        response = self.client.post(self.url("review_update", self.admin_review), {"text": "Mine", "score": 2})
-        self.assertEqual(response.status_code, 200)
-        self.admin_review.refresh_from_db()
-        self.assertEqual(self.admin_review.score, 2)
+        for review in (self.review, self.legacy, self.admin_review):
+            with self.subTest(review=review.pk):
+                self.assertEqual(self.client.get(self.url("review_update", review)).status_code, 200)
+                self.assertEqual(self.client.post(self.url("review_update", review), {
+                    "text": "Moderated", "score": 2,
+                }).status_code, 200)
+                review.refresh_from_db()
+                self.assertEqual(review.score, 2)
+                self.assertEqual(self.client.post(self.url("review_delete", review)).status_code, 200)
+                self.assertFalse(Review.objects.filter(pk=review.pk).exists())
 
     def test_editing_demo_preserves_marker(self):
         Review.objects.filter(pk=self.review.pk).update(text="[Demo review 14] Sample")
@@ -128,15 +153,14 @@ class ReviewManagementTests(TestCase):
         self.owner.profile.refresh_from_db()
         self.assertEqual(self.movie.average_rating, 1.0)
 
-    def test_only_owner_or_superuser_can_delete(self):
-        for user in (self.owner, self.staff, self.other):
+    def test_members_without_delete_permission_cannot_delete_others(self):
+        for user in (self.owner, self.staff, self.other, self.editor):
             self.client.force_login(user)
             self.assertEqual(self.client.post(self.url("review_delete", self.legacy)).status_code, 403)
             if user != self.owner:
                 self.assertEqual(self.client.post(self.url("review_delete")).status_code, 403)
-        self.client.force_login(self.superuser)
-        self.assertEqual(self.client.post(self.url("review_delete")).status_code, 200)
-        self.assertEqual(self.client.post(self.url("review_delete", self.legacy)).status_code, 200)
+        self.assertTrue(Review.objects.filter(pk=self.review.pk).exists())
+        self.assertTrue(Review.objects.filter(pk=self.legacy.pk).exists())
 
     def test_csrf_is_required_for_both_actions(self):
         client = Client(enforce_csrf_checks=True)
@@ -157,7 +181,9 @@ class ReviewManagementTests(TestCase):
         delete = self.url("review_delete")
         for viewer, can_edit, can_delete in (
             (None, False, False), (self.owner, True, True), (self.other, False, False),
-            (self.staff, False, False), (self.superuser, False, True),
+            (self.staff, False, False), (self.superuser, True, True),
+            (self.editor, False, False), (self.deleter, False, True),
+            (self.group_member, False, True),
         ):
             client = Client()
             if viewer:
@@ -170,6 +196,8 @@ class ReviewManagementTests(TestCase):
                     delete_check = self.assertContains if can_delete else self.assertNotContains
                     edit_check(response, edit)
                     delete_check(response, delete)
+                    menu_check = self.assertContains if can_edit or can_delete else self.assertNotContains
+                    menu_check(response, f'popovertarget="review-menu-{self.review.pk}"')
                     if viewer:
                         self.assertContains(response, 'id="review-dialog"', count=1)
                     else:
@@ -210,3 +238,66 @@ class ReviewManagementTests(TestCase):
         self.assertContains(response, 'data-profile-review-page="1"')
         self.assertContains(response, "No reviews yet")
         self.assertEqual(response.context["stats"]["total_reviews"], 0)
+
+
+    def test_direct_change_permission_cannot_edit_others_including_legacy(self):
+        self.client.force_login(self.editor)
+        for review in (self.review, self.legacy):
+            with self.subTest(review=review.pk):
+                url = self.url("review_update", review)
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url, {"text": "Rejected edit", "score": 5}).status_code, 403)
+        self.review.refresh_from_db()
+        self.legacy.refresh_from_db()
+        self.assertEqual(self.review.text, "Original review")
+        self.assertEqual(self.legacy.text, "[Demo review 2] A demo")
+
+    def test_direct_delete_permission_includes_ownerless_reviews(self):
+        self.client.force_login(self.deleter)
+        self.assertEqual(self.client.get(self.url("review_update", self.legacy)).status_code, 403)
+        for review in (self.review, self.legacy):
+            self.assertEqual(self.client.post(self.url("review_delete", review)).status_code, 200)
+            self.assertFalse(Review.objects.filter(pk=review.pk).exists())
+
+    def test_group_delete_permission_and_membership_revocation(self):
+        self.client.force_login(self.group_member)
+        self.assertEqual(self.submit().status_code, 403)
+        self.assertEqual(self.client.post(self.url("review_delete", self.legacy)).status_code, 200)
+        self.group_member.groups.remove(self.group)
+        self.assertEqual(self.client.post(self.url("review_delete")).status_code, 403)
+        self.assertTrue(Review.objects.filter(pk=self.review.pk).exists())
+
+    def test_direct_delete_permission_revocation_respects_inherited_grant(self):
+        self.client.force_login(self.deleter)
+        self.deleter.user_permissions.remove(self.delete_permission)
+        self.assertEqual(self.client.post(self.url("review_delete", self.legacy)).status_code, 403)
+        self.deleter.groups.add(self.group)
+        self.assertEqual(self.client.post(self.url("review_delete", self.legacy)).status_code, 200)
+
+    def test_review_permissions_do_not_grant_site_administration(self):
+        actor = Actor.objects.create(name="Test actor")
+        Bookmark.objects.create(user=self.owner, movie=self.movie)
+        self.client.force_login(self.group_member)
+        for route, args in (
+            ("movie_create", []), ("movie_update", [self.movie.pk]),
+            ("movie_delete", [self.movie.pk]), ("gallery_add", [self.movie.pk]),
+            ("actor_create", []), ("actor_update", [actor.pk]), ("actor_delete", [actor.pk]),
+        ):
+            with self.subTest(route=route):
+                self.assertEqual(self.client.post(reverse(route, args=args)).status_code, 403)
+        self.assertRedirects(self.client.get(reverse("admin:index")),
+                             "/admin/login/?next=/admin/", fetch_redirect_response=False)
+        watchlist = self.client.get(reverse("watchlist"), {"user_id": self.owner.pk})
+        self.assertContains(watchlist, "Your watchlist is empty.")
+        self.assertNotContains(watchlist, self.movie.title)
+        detail = self.client.get(reverse("movie_detail", args=[self.movie.pk]))
+        self.assertNotContains(detail, reverse("movie_update", args=[self.movie.pk]))
+
+    def test_review_creation_requires_sign_in_and_uses_authenticated_author(self):
+        url = reverse("movie_detail", args=[self.movie.pk])
+        payload = {"text": "New member review", "score": 4, "user": self.owner.pk}
+        self.assertRedirects(self.client.post(url, payload), f"{reverse('login')}?next={url}")
+        self.assertFalse(Review.objects.filter(text=payload["text"]).exists())
+        self.client.force_login(self.other)
+        self.assertRedirects(self.client.post(url, payload), url)
+        self.assertEqual(Review.objects.get(text=payload["text"]).user_id, self.other.pk)

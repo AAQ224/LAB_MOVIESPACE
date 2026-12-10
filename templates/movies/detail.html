@@ -122,7 +122,7 @@
 
                     <!-- Admin Only -->
 
-                    {% if user.is_superuser %}
+                    {% if perms.movies.change_movie %}
 
                         <a href="{% url 'movie_update' movie.pk %}"
                            class="btn btn-quiet">
@@ -132,6 +132,10 @@
                             Edit Movie
 
                         </a>
+
+                    {% endif %}
+
+                    {% if perms.movies.delete_movie %}
 
                         <a href="{% url 'movie_delete' movie.pk %}"
                            class="btn btn-quiet">
@@ -191,7 +195,7 @@
 
             <h3>No cast added yet</h3>
 
-            {% if user.is_superuser %}
+            {% if perms.movies.change_movie %}
 
                 <a href="{% url 'movie_update' movie.pk %}"
                    class="btn btn-outline">

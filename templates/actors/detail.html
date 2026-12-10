@@ -82,7 +82,7 @@
 
                     </a>
 
-                    {% if user.is_superuser %}
+                    {% if perms.actors.change_actor %}
 
                         <a href="{% url 'actor_update' actor.pk %}"
                            class="btn btn-quiet">
@@ -92,6 +92,10 @@
                             Edit Actor
 
                         </a>
+
+                    {% endif %}
+
+                    {% if perms.actors.delete_actor %}
 
                         <a href="{% url 'actor_delete' actor.pk %}"
                            class="btn btn-quiet">

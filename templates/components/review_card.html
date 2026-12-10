@@ -82,23 +82,25 @@
 
         {% endif %}
 
-        {% if viewer.is_authenticated %}
-            {% if viewer.pk == review.user_id or viewer.is_superuser %}
-                <button type="button" class="review-action-toggle"
-                        popovertarget="review-menu-{{ review.pk }}"
-                        aria-label="Review actions">
-                    <i class="bi bi-three-dots" aria-hidden="true"></i>
-                </button>
-                <div class="review-menu" id="review-menu-{{ review.pk }}" popover
-                     data-review-movie="{{ review.movie.title }}">
-                    {% if viewer.pk == review.user_id %}
-                        <button type="button" data-review-action="edit"
-                                data-review-url="{% url 'review_update' review.pk %}">Edit Review</button>
-                    {% endif %}
+        {% can_manage_review viewer review "change" as can_edit %}
+        {% can_manage_review viewer review "delete" as can_delete %}
+        {% if can_edit or can_delete %}
+            <button type="button" class="review-action-toggle"
+                    popovertarget="review-menu-{{ review.pk }}"
+                    aria-label="Review actions">
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
+            </button>
+            <div class="review-menu" id="review-menu-{{ review.pk }}" popover
+                 data-review-movie="{{ review.movie.title }}">
+                {% if can_edit %}
+                    <button type="button" data-review-action="edit"
+                            data-review-url="{% url 'review_update' review.pk %}">Edit Review</button>
+                {% endif %}
+                {% if can_delete %}
                     <button type="button" class="review-menu-delete" data-review-action="delete"
                             data-review-url="{% url 'review_delete' review.pk %}">Delete Review</button>
-                </div>
-            {% endif %}
+                {% endif %}
+            </div>
         {% endif %}
 
     </header>
